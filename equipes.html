@@ -324,6 +324,12 @@ body{background:transparent!important}html{background:#183049}
 .obk{font-size:13px;color:var(--tx2,#B8C9D9);margin:0!important}.obg{font-weight:700;padding:10px 12px;background:#151c24;border-left:3px solid var(--acc)}
 .obx{padding:10px 12px;background:#151c24;font-size:15px}.obn{display:grid;gap:8px;margin:8px 0}.obn div{padding:8px 10px;background:#151c24}.obn b{display:block}.obn span{color:var(--tx2,#B8C9D9);font-size:14.5px}
 .lnk{background:none;border:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
+.aoc.cmp h4{min-height:2.4em}.aopt{display:grid;grid-template-columns:1fr 1fr;gap:4px 10px;font-size:12.5px;color:var(--tx2,#B8C9D9)}.aopt span{display:flex;gap:6px;align-items:center}.aopt i{width:11px;height:11px;flex:none}
+.aosh{background:#151c24;padding:10px 12px;font-size:13.5px}.aosh .aosht{margin:0 0 6px;font-weight:700;color:#fff}.aosh div{display:flex;justify-content:space-between;gap:8px;padding:3px 0}.aosh div span{display:flex;gap:7px;align-items:center}.aosh div span i{width:10px;height:10px;flex:none}.aosh .tot{border-top:1px solid #243447;margin-top:3px;padding-top:6px;font-weight:700}.aoshn{margin:2px 0 6px 17px;font-size:12.5px;color:#7A93AB;line-height:1.4}
+.aoenv i{position:relative;display:flex}.aoenv em.sg{background:var(--acc)}.aoenv em.of{background:repeating-linear-gradient(45deg,var(--acc) 0 4px,transparent 4px 8px);opacity:.8}
+.aoleg{display:flex;flex-wrap:wrap;gap:14px;font-size:12.5px;color:var(--tx2,#B8C9D9);margin-top:4px}.aoleg i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}.aoleg i.sg{background:var(--acc)}.aoleg i.of{background:repeating-linear-gradient(45deg,var(--acc) 0 3px,transparent 3px 6px)}
+.aoti{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap}.aotm{display:flex;align-items:center;gap:10px}.aotm span{font-size:13px;color:var(--tx2,#B8C9D9)}.aotm b{font:700 28px "JetBrains Mono",monospace;min-width:3.2em;text-align:right}.aotm .btn{padding:6px 10px;font-size:13px}.aotm.p{justify-content:space-between;margin:0 0 8px}.aotm.p b{font-size:20px}
+.obb{padding:9px 12px;background:#151c24;margin:8px 0}.obb>b{display:block}.obb>span{display:block;font-size:15px;color:var(--tx2,#B8C9D9)}.obs li{margin:8px 0}.obnav{display:flex;align-items:center;gap:14px;margin-top:16px}.obnav span{font:700 14px "JetBrains Mono",monospace;color:#7A93AB}.obnav .btn{flex:1}
 .aopl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#1e2d3d;border:1px solid #1e2d3d;margin:8px 0}
 .aopl div,.aoplh div{background:#0f1419;padding:8px 10px;display:flex;flex-direction:column;gap:1px}
 .aopl span,.aoplh span{font-size:12px;color:var(--tx2,#B8C9D9)}.aopl b,.aoplh b{font:700 17px "JetBrains Mono",monospace;white-space:nowrap}.aopl small,.aoplh small{font-size:11.5px;color:#7A93AB}
@@ -380,7 +386,7 @@ const $=s=>document.querySelector(s);
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const N=v=>(v<0?'−':'')+Math.round(Math.abs(v)).toLocaleString('fr-FR');
 const E=v=>N(v)+' €';
-const KE=(v,s)=>(v<0?'−':s&&v>0?'+':'')+(Math.abs(v)/1000).toLocaleString('fr-FR',{minimumFractionDigits:1,maximumFractionDigits:1})+' k€';
+const KE=(v,s)=>(v=v*(window.DG||1),(v<0?'−':s&&v>0?'+':'')+(Math.abs(v)/1000).toLocaleString('fr-FR',{minimumFractionDigits:Math.abs(v)>=1e5?0:1,maximumFractionDigits:Math.abs(v)>=1e5?0:1})+' k€');
 const store=t=>({get:k=>{try{return JSON.parse(window[t].getItem(k))}catch(e){return null}},set:(k,v)=>{try{window[t].setItem(k,JSON.stringify(v))}catch(e){}},del:k=>{try{window[t].removeItem(k)}catch(e){}}});
 const ls=store('localStorage');
 const clone=o=>JSON.parse(JSON.stringify(o));
@@ -791,20 +797,25 @@ CONS.forEach((c,i)=>Object.assign(c,META_C[i]||META_C[0],{img:'cons-'+({sup:'ter
 PROD.forEach((p,i)=>Object.assign(p,META_P[i]||META_P[0],{img:'prod-'+p.k}));
 const ORD_C=[0,4,5,3,1,2,6,7,8,9,10,11,12,13,14,15],ORD_P=[0,2,3,1,5,4,6,7,8,9,10,11,12,13,14,15];
 /* catalogue de la partie : deux cartes de chaque sorte par équipe */
-function aoCat(st,kind){const n=Math.min(16,2*st.teams.length),L=(kind==='C'?ORD_C:ORD_P);if(kind==='C')return L.slice(0,n);
+function aoCat(st,kind){const n=Math.min(16,2*st.teams.length),L0=(kind==='C'?ORD_C:ORD_P),L=L0.filter(i=>aoSane(st,kind,i)).concat(L0.filter(i=>!aoSane(st,kind,i)));if(kind==='C')return L.slice(0,n);
  const ok=L.filter(i=>aoVol(st,'P',i).v>=Math.max(120,.25*st.days.length*120)),nt=st.teams.length;return(ok.length>=nt?ok:ok.concat(L.filter(i=>!ok.includes(i)))).slice(0,Math.max(nt,Math.min(n,ok.length)))}
 function aoLot(st,kind,i){return{id:'lot',cards:{cons:kind==='C'?[i]:[],prod:kind==='P'?[i]:[],flex:0,power:0,ctr:'AGG'},ev:st.days.map(()=>0)}}
 /* volume sur la partie (MWh, une heure représentative par journée) et prix de marché moyen pondéré par ce volume */
 function aoVol(st,kind,i){const t=aoLot(st,kind,i);let v=0,s=0;st.days.forEach((k,d)=>{const B=base(st,t,d),neg=kind==='P'&&st.p0c[d]<0,q=kind==='C'?B.Cn:(neg?0:B.Rn);v+=q;s+=q*st.p0c[d]});return{v:Math.round(v),px:v?s/v:0}}/* un producteur s'arrête aux prix négatifs */
 const mk=st=>Math.round(st.p0c.reduce((a,b)=>a+b,0)/st.p0c.length);
-const PRC={C:{S:{v:1,o:3,r:5},P:{v:4,o:7,r:10},O:{v:-2,o:-.5,r:0}},P:{S:{v:1,o:2,r:3},P:{v:3,o:6,r:9},O:{v:3,o:1,r:0}}},SYSC=7;
+const PRC={C:{S:{v:1,o:3,r:5},P:{v:4,o:7,r:10},O:{v:-2,o:-.5,r:0}},P:{S:{v:1,o:2,r:3},P:{v:3,o:6,r:9},O:{v:3,o:1,r:0}}},SYSC=6;
 const r1=x=>Math.round(x*10)/10;
 /* fiche de prix : prix de marché + primes = prix de base ; l'équipe n'ajoute que sa marge */
-function aoSheet(st,kind,i){const c=kind==='C'?CONS[i]:PROD[i],{v,px}=aoVol(st,kind,i),M=mk(st),no=c.no,T=PRC[kind];
- if(kind==='C'){const L=[['Prix du marché',M],['Moment de consommation',r1(px-M)],['Volume qui peut bouger',T.S[no.S[0]]],['Erreurs de prévision',T.P[no.P[0]]],['Ce qu’on peut aller chercher',T.O[no.O[0]]],['Réserves, capacité, capital',SYSC]];
-  const b=r1(L.reduce((a,x)=>a+x[1],0));return{v,L,base:b,nm:c.nm,lim:r1(b+c.nm+6),price:m=>r1(b+m)}}
- const L=[['Prix du marché',M],['Moment de production',r1(px-M)],['Volume qui peut bouger',-T.S[no.S[0]]],['Erreurs de prévision',-T.P[no.P[0]]],['Valeur en plus',T.O[no.O[0]]]];
- const b=r1(Math.max(2,L.reduce((a,x)=>a+x[1],0)));return{v,L,base:b,nm:c.nm,lim:r1(Math.max(0,b-c.nm-6)),price:m=>r1(b-m)}}
+function aoSheet(st,kind,i){const c=kind==='C'?CONS[i]:PROD[i],{v,px}=aoVol(st,kind,i),M=Math.round(st.cal[0]),no=c.no,T=PRC[kind];
+ if(kind==='C'){const L=[['Prix du marché à terme','M',M],['Rentabilité','R',r1(px-M)],['Stabilité','S',T.S[no.S[0]]],['Prévisibilité','P',T.P[no.P[0]]],['Opportunité','O',T.O[no.O[0]]],['Coûts fixes du métier','F',SYSC]];
+  const b=r1(L.reduce((a,x)=>a+x[2],0));return{v,L,base:b,nm:c.nm,lim:r1(b+c.nm+6),price:m=>r1(b+m),mOf:p=>r1(p-b),px,M}}
+ const L=[['Prix du marché à terme','M',M],['Rentabilité','R',r1(px-M)],['Stabilité','S',-T.S[no.S[0]]],['Prévisibilité','P',-T.P[no.P[0]]],['Opportunité','O',T.O[no.O[0]]]];
+ const b=r1(Math.max(2,L.reduce((a,x)=>a+x[2],0)));return{v,L,base:b,nm:c.nm,lim:r1(Math.max(0,b-c.nm-6)),price:m=>r1(b-m),mOf:p=>r1(b-p),px,M}}
+/* une carte dont la valeur s'écarte trop du marché (journées extrêmes) sort du catalogue */
+function aoSane(st,kind,i){if(kind==='P')return true;const {v,px}=aoVol(st,kind,i),M=st.cal[0];return v>0&&Math.abs(px-M)<=Math.max(25,.35*M)}
+/* marge habituelle : d'où elle vient */
+const NMWHY={res:'Petits clients nombreux : factures, service client et impayés coûtent cher, d’où une marge habituelle élevée.',ter:'Clients moyens : marge habituelle intermédiaire.',col:'Marchés publics : marge habituelle intermédiaire, appels d’offres très encadrés.',ind:'Gros client très disputé : marge habituelle faible.',win:'Marge habituelle d’un agrégateur sur l’éolien.',sol:'Marge habituelle d’un agrégateur sur le solaire.',hyd:'Marge habituelle d’un agrégateur sur l’hydraulique.'};
+
 /* affinité d'un producteur avec les clients déjà gagnés */
 const WINTER={res:1,col:1,ter:.5,ind:0};
 function aoAff(st,t,j){const p=PROD[j],cl=(t.won||[]).map(i=>CONS[i]);if(!cl.length)return null;const w=cl.reduce((a,c)=>a+(WINTER[c.ty]||0),0)/cl.length;
@@ -817,7 +828,7 @@ function aoColl(st,kind,i){const S=aoSheet(st,kind,i);return Math.round(S.v*S.ba
 function aoSetup(st){const GAR=Math.round(['C','P'].reduce((a,k)=>{const cat=aoCat(st,k);return a+cat.reduce((s,i)=>s+aoColl(st,k,i),0)/cat.length},0)/2*1.6*(aoCat(st,'C').length+aoCat(st,'P').length)/2/st.teams.length/1000)*1000;const E=['C','P'].reduce((a,k)=>{const cat=aoCat(st,k);return a+cat.reduce((s,i)=>{const S=aoSheet(st,k,i);return s+S.nm*S.v},0)/cat.length},0);
  const ks=['conq','rent','secu'];const R=rng(hashS(st.seed,'tobj'));const sh=ks.map(k=>[R(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
  st.ao={kind:'C',round:1,off:{C:{1:{},2:{},3:{}},P:{1:{},2:{},3:{}}},res:{},prev:{},E:Math.round(E)};
- st.tobj={};st.teams.forEach((t,i)=>{const k=t.style?({S:'conq',M:'secu',P:'rent'}[t.style]):sh[i%3];st.tobj[t.id]={k,env:GAR,target:k==='rent'?Math.round(E*6/1000)*1000:k==='secu'?Math.round(E*4.5/1000)*1000:0};t.won=[];t.wonP=[]})}
+ st.tobj={};st.teams.forEach((t,i)=>{const k=t.style?({S:'conq',M:'secu',P:'rent'}[t.style]):sh[i%3];st.tobj[t.id]={k,env:GAR,target:k==='rent'?Math.round(E*2.5/1000)*1000:k==='secu'?Math.round(E*2.6/1000)*1000:0};t.won=[];t.wonP=[]})}
 /* remise consommée : (marge normale - marge proposée) × volume, sur les contrats gagnés et les offres en cours */
 function aoUsed(st,t,kind,offers){let u=0;['C','P'].forEach(k=>(st.ao.res[k]||[]).filter(r=>r.t===t.id).forEach(r=>u+=aoColl(st,k,r.c)));Object.entries(offers||{}).forEach(([i,m])=>{if(m!=null&&!(st.ao.res[kind]||[]).some(r=>r.c===+i))u+=aoColl(st,kind,+i)});return u}
 function aoSigned(st,t){let u=0;['C','P'].forEach(k=>(st.ao.res[k]||[]).filter(r=>r.t===t.id).forEach(r=>u+=aoColl(st,k,r.c)));return u}
@@ -932,57 +943,77 @@ function drawMO(svg,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
  svg.innerHTML=s}
 function legend(blocks,tl){const ts=[...new Set(blocks.map(b=>b.t))];return`<div class="legend">${ts.map(t=>`<span><i style="background:${TC[t]}"></i>${TN[t]}</span>`).join('')}${tl?tl.map(([nm,c])=>`<span><i style="background:none;outline:3px solid ${c}"></i>${esc(nm)}</span>`).join(''):'<span><i style="background:none;outline:2px solid #e9eef6"></i>Joueurs</span>'}<span><i style="background:none;outline:2px dashed #ffd23f"></i>Fixe le prix</span></div>`}
 
+/* note de rentabilité calculée à partir des prix de la partie, les autres notes viennent de la carte */
+function NO(st,kind,i,k){const c=kind==='C'?CONS[i]:PROD[i];if(k!=='R')return c.no[k];const S=aoSheet(st,kind,i),d=r1(S.px-S.M),th=Math.max(4,.1*S.M),a=EU(Math.abs(d));
+ if(kind==='C')return d>th?['r',`Coûte cher à servir : il consomme surtout aux heures chères, ${a} au-dessus du prix à terme.`]:d<-th?['v',`Bon marché à servir : il consomme surtout aux heures pas chères, ${a} sous le prix à terme.`]:['o',`Coût proche du prix à terme (${d<0?'−':'+'}${a}) : il consomme aux heures chères comme aux heures creuses.`];
+ return d>th?['v',`Vaut cher : il produit surtout aux heures chères, ${a} au-dessus du prix à terme.`]:d<-th?['r',`Vaut peu : il produit surtout aux heures où l’électricité est bon marché, ${a} sous le prix à terme.`]:['o',`Vaut à peu près le prix à terme (${d<0?'−':'+'}${a}) : il produit aux heures chères comme aux heures creuses.`]}
+setInterval(()=>{document.querySelectorAll('#aotm,#aotmp').forEach(e=>{const t0=+e.dataset.t0,d=+e.dataset.d;if(!t0)return;const r=Math.max(0,Math.round(d-(Date.now()-t0)/1000));e.textContent=r>0?`${Math.floor(r/60)}:${String(r%60).padStart(2,'0')}`:'Temps écoulé';e.classList.toggle('neg',r<=15)})},500);
+/* échelle d'affichage : volumes en GWh par an et montants annuels (le moteur joue une heure par journée) */
+window.DG=window.DG||1;const setDG=st=>{window.DG=st&&st.days&&st.days.length?Math.round(438/st.days.length):1};
+const LFT={res:.35,ter:.45,col:.4,ind:.75,win:.27,sol:.14,hyd:.5};
+const GWH=v=>(v*(window.DG||1)/1000).toLocaleString('fr-FR',{maximumFractionDigits:v*(window.DG||1)>=100000?0:1})+' GWh/an';
+const MWD=(v,ty)=>Math.max(1,Math.round(v*(window.DG||1)/(8760*(LFT[ty]||.5))));
+const EU=x=>x.toFixed(2).replace('.',',')+' €';
 /* ---------- accueil du joueur : créer son acteur, brief, explication de chaque phase ---------- */
 const OBK=(st,t)=>'geob-'+st.room+'-'+t.id;
 const obSeen=(st,t,k)=>{try{return!!(ls.get(OBK(st,t))||{})[k]}catch(e){return false}};
 const obSet=(st,t,k)=>{try{const o=ls.get(OBK(st,t))||{};o[k]=1;ls.set(OBK(st,t),o)}catch(e){}};
-function obBrief(st,t){const ob=st.tobj[t.id],o=TOBJ[ob.k],nd=st.days.length;
+const obNav=(k,n,last,lbl)=>`<div class="obnav"><span>${n}</span><button class="btn main big2" type="button" data-ob="${k}">${lbl||(last?'J’ai compris':'Suivant')}</button></div>`;
+function obBrief(st,t,pg){const ob=st.tobj[t.id],o=TOBJ[ob.k],nd=st.days.length;
  const goal=ob.k==='rent'?`Finir la partie avec un résultat d’au moins ${KE(ob.target)}.`:ob.k==='secu'?`Ne jamais perdre plus de ${KE(ob.target)} sur une seule journée.`:'Gagner au moins deux clients, et finir la partie sans perdre d’argent.';
- return`<div class="card ob"><p class="obk">Ton entreprise</p><h2>${esc(t.name)}</h2>
- <h3>Ton métier</h3>
- <p>Tu diriges une entreprise d’électricité. Elle fait deux choses :</p>
- <ul><li><b>Fournisseur.</b> Tu vends de l’électricité à des clients : des usines, des magasins, des foyers. Tu leur promets un prix fixe pour toute la partie.</li>
- <li><b>Agrégateur.</b> Tu achètes l’électricité produite par des parcs éoliens, solaires ou hydrauliques, à un prix fixe lui aussi, puis tu la revends.</li></ul>
- <p>Entre les deux, il y a <b>le marché de l’électricité</b>. Son prix change tous les jours, parfois beaucoup : il monte quand il fait froid, il baisse quand il y a du vent et du soleil.</p>
- <p>Ton argent vient de l’écart entre les prix fixés avec tes clients et tes producteurs, et le prix du marché. Si le marché bouge dans le mauvais sens, tu peux perdre de l’argent.</p>
- <h3>Le déroulé de la partie</h3>
- <ol><li><b>Les appels d’offres.</b> Tu gagnes tes clients, puis tes producteurs, en proposant un prix.</li>
- <li><b>Le marché à terme.</b> Tu peux acheter ou vendre de l’électricité à l’avance, à prix bloqué, pour te protéger.</li>
- <li><b>Les journées.</b> La partie dure ${nd} journée${nd>1?'s':''}. Chaque journée, la météo change et le prix du marché tombe. Tu ajustes tes achats et tes ventes.</li>
+ if(pg===1)return`<div class="card ob"><p class="obk">Ton entreprise</p><h2>${esc(t.name)}</h2>
+ <p>Tu diriges une entreprise d’électricité. Elle a deux métiers.</p>
+ <div class="obb"><b>Fournisseur</b><span>Tu vends de l’électricité à des clients : des usines, des magasins, des foyers. Tu leur promets un prix fixe pour toute l’année.</span></div>
+ <div class="obb"><b>Agrégateur</b><span>Tu achètes l’électricité produite par des parcs éoliens, solaires ou hydrauliques, à un prix fixe lui aussi, puis tu la revends.</span></div>
+ <p>Entre les deux, il y a <b>le marché de l’électricité</b>. Son prix change tous les jours : il monte quand il fait froid, il baisse quand il y a beaucoup de vent ou de soleil.</p>
+ <p>Tu gagnes de l’argent sur l’écart entre les prix fixés avec tes clients et tes producteurs, et le prix du marché. Si le marché bouge dans le mauvais sens, tu peux en perdre.</p>${obNav('brief1','1 / 3')}</div>`;
+ if(pg===2)return`<div class="card ob"><p class="obk">Le déroulé</p><h2>Une année en ${nd+2} étapes</h2>
+ <ol class="obs"><li><b>Les appels d’offres.</b> Tu gagnes tes clients, puis tes producteurs, en proposant un prix.</li>
+ <li><b>Le marché à terme.</b> Tu peux acheter ou vendre à l’avance, à un prix bloqué, pour te protéger.</li>
+ <li><b>${nd} journée${nd>1?'s':''} de l’année.</b> À chaque journée, la météo change et le prix du marché tombe. Tu ajustes tes achats et tes ventes.</li>
  <li><b>Le bilan.</b> On compare ce que tu avais prévu de gagner à ce que tu as vraiment gagné.</li></ol>
- <h3>Ton objectif secret : ${o.n}</h3>
+ <p>À la fin, l’équipe qui a gagné le plus d’argent est première.</p>${obNav('brief2','2 / 3')}</div>`;
+ return`<div class="card ob"><p class="obk">Ta mission</p><h2>Ton objectif secret : ${o.n}</h2>
  <p class="obg">${goal}</p><p class="hint">Les autres équipes ont peut-être un objectif différent. Personne ne connaît le tien.</p>
  <h3>Ton budget de garanties : ${KE(ob.env)}</h3>
- <p>Chaque contrat que tu signes en bloque une partie : c’est l’argent que la banque te demande de mettre de côté au cas où les choses tournent mal. Quand ton budget est épuisé, tu ne peux plus signer de nouveau contrat. Toutes les équipes ont le même budget.</p>
- <h3>Comment on gagne</h3>
- <p>À la fin, l’équipe qui a gagné le plus d’argent est première.</p>
- <div class="row"><button class="btn main big2" type="button" data-ob="brief">J’ai compris</button></div></div>`}
-function obPhase(st,t,kd){const C=kd==='C',ob=st.tobj[t.id],cat=aoCat(st,kd),ex=aoSheet(st,kd,cat[0]);
- return`<div class="card ob"><p class="obk">Phase 1 sur 4 · ${C?'première partie : les clients':'deuxième partie : les producteurs'}</p><h2>${C?'L’appel d’offres des clients':'L’appel d’offres des producteurs'}</h2>
- <h3>Ce qui se passe</h3>
- <p>${C?`${cat.length} clients cherchent un fournisseur pour la partie. Chaque carte est un client. Tu peux faire une offre sur autant de clients que tu veux.`:`${cat.length} parcs de production cherchent quelqu’un pour acheter leur électricité. Chaque carte est un parc. Tu peux faire une offre sur autant de parcs que tu veux.`}</p>
+ <p>Chaque contrat que tu signes en bloque une partie. C’est l’argent que la banque te demande de mettre de côté au cas où les choses tournent mal.</p>
+ <p>Quand ce budget est épuisé, tu ne peux plus signer de nouveau contrat. Toutes les équipes ont le même budget.</p>${obNav('brief','3 / 3',1)}</div>`}
+
+function obPhase(st,t,kd,pg){const C=kd==='C',ob=st.tobj[t.id],cat=aoCat(st,kd),ex=aoSheet(st,kd,cat[0]),K='ph'+kd;
+ const top=`<p class="obk">Phase 1 sur 4 · ${C?'première partie : les clients':'deuxième partie : les producteurs'}</p><h2>${C?'L’appel d’offres des clients':'L’appel d’offres des producteurs'}</h2>`;
+ if(pg===1)return`<div class="card ob">${top}
+ <p>${C?`${cat.length} clients cherchent un fournisseur pour l’année. Chaque carte est un client.`:`${cat.length} parcs cherchent quelqu’un qui achète leur électricité pour l’année. Chaque carte est un parc.`} Tu peux faire une offre sur autant de cartes que tu veux.</p>
  <h3>Comment lire une carte</h3>
- <ul><li><b>Les MW</b> disent la puissance ${C?'du client':'du parc'}. <b>Les MWh</b> disent la quantité d’électricité ${C?'qu’il consommera':'qu’il produira'} pendant la partie. C’est ce chiffre qui compte pour ton argent.</li>
- <li><b>Quatre notes de couleur.</b> Vert : bon pour toi. Orange : moyen. Rouge : risqué. Chacune a une phrase qui dit pourquoi.</li></ul>
- <div class="obn">${NOTEK.map(k=>`<div><b>${NOTEN[k]}</b><span>${esc(NOTED[kd][k])}</span></div>`).join('')}</div>
- <h3>Le prix que tu proposes</h3>
- <p>Pour chaque carte, le jeu calcule un <b>prix de base</b> à ta place. Il part du prix du marché, puis ajoute ou retire des suppléments selon les notes : ${C?'un client qui consomme aux heures chères coûte plus cher à servir, donc son prix de base est plus haut':'un parc qui produit aux heures où l’électricité vaut peu vaut moins, donc son prix de base est plus bas'}. Tu peux voir le détail dans « Fiche de prix ».</p>
- <p>Toi, tu choisis seulement <b>ta marge</b>, avec le curseur : c’est ce que tu gagnes sur chaque MWh. ${C?'Ton prix de vente = prix de base + ta marge.':'Ton prix d’achat = prix de base − ta marge.'}</p>
- <p class="obx">Exemple : une marge de 3 € sur un contrat de ${N(ex.v)} MWh te rapporte 3 × ${N(ex.v)} = ${KE(3*ex.v)} si tout se passe comme prévu.</p>
- <h3>Qui gagne la carte</h3>
- <p>${C?'Le client choisit le fournisseur <b>le moins cher</b>, donc la marge la plus basse.':'Le parc choisit l’acheteur <b>qui paie le plus</b>, donc la marge la plus basse.'} Il y a deux tours :</p>
- <ol><li><b>Premier tour.</b> Tu fais tes offres en secret.</li><li><b>Offre finale.</b> Tu vois ton classement sur chaque carte (premier, deuxième…), sans voir les prix des autres. Tu peux baisser ou monter ta marge une dernière fois. Seules les cartes où tu as fait une offre au premier tour restent ouvertes.</li></ol>
+ <div class="obb"><b>MW et GWh/an</b><span>Les MW disent la taille ${C?'du client':'du parc'}. Les GWh par an disent la quantité d’électricité qu’il ${C?'consommera':'produira'} dans l’année : c’est ce chiffre qui compte pour ton argent.</span></div>
+ <div class="obb"><b>Quatre notes de couleur</b><span>Vert : bon pour toi. Orange : moyen. Rouge : risqué. Chaque note a une phrase qui dit pourquoi.</span></div>
+ <div class="obn">${NOTEK.map(k=>`<div><b>${NOTEN[k]}</b><span>${esc(NOTED[kd][k])}</span></div>`).join('')}</div>${obNav(K+'1','1 / 3')}</div>`;
+ if(pg===2)return`<div class="card ob">${top}<h3>Le prix que tu proposes</h3>
+ <p>Pour chaque carte, une <b>fiche de prix</b> calcule un <b>prix de base</b> à ta place : le prix ${C?'de vente':'d’achat'} auquel tu ne gagnes ni ne perds si l’année se passe comme prévu.</p>
+ <p>Elle part du prix du marché à terme, puis ajoute ou retire un montant pour chacune des quatre notes. ${C?'Par exemple, un client qui consomme aux heures chères a un prix de base plus haut.':'Par exemple, un parc qui produit aux heures où l’électricité vaut peu a un prix de base plus bas.'}</p>
+ <p>${C?'Toi, tu choisis seulement <b>ta marge</b> : ce que tu gagnes sur chaque MWh. Ton prix de vente = prix de base + ta marge.':'Toi, tu choisis <b>ton prix d’achat</b>. Ta marge, c’est ce que tu gardes sur chaque MWh : prix de base − ton prix d’achat.'}</p>
+ <p class="obx">Exemple : une marge de 3 €/MWh sur un contrat de ${GWH(ex.v)} te rapporte ${KE(3*ex.v)} sur l’année, si tout se passe comme prévu.</p>
+ <p>La carte affiche aussi la <b>marge habituelle</b> pour ce type de contrat : c’est un repère, pas une obligation.</p>${obNav(K+'2','2 / 3')}</div>`;
+ return`<div class="card ob">${top}<h3>Qui gagne la carte</h3>
+ <p>${C?'Le client choisit le fournisseur <b>le moins cher</b>.':'Le parc choisit l’acheteur <b>qui paie le plus</b>.'} Il y a deux tours :</p>
+ <ol class="obs"><li><b>Premier tour.</b> Tu fais tes offres en secret.</li><li><b>Offre finale.</b> Tu vois ta place sur chaque carte et à peu près ton écart avec le premier, sans voir les prix des autres. Tu peux changer ton offre une dernière fois, seulement sur les cartes où tu as déjà fait une offre.</li></ol>
  <h3>Les limites</h3>
- <ul><li><b>Tes garanties.</b> Chaque carte gagnée en bloque une partie (${KE(ob.env)} au total). Une carte que tu ne peux plus couvrir est grisée.</li>
- <li><b>Si tu ne gagnes rien</b>, tu deviens ${C?'<b>fournisseur de secours</b> : l’État te confie au hasard le portefeuille d’un fournisseur qui a fait faillite':'<b>acheteur obligé</b> : l’État t’oblige à racheter au hasard la production d’un des parcs restants'}, avec une petite marge.</li></ul>
+ <div class="obb"><b>Tes garanties</b><span>Chaque carte gagnée en bloque une partie (${KE(ob.env)} au total). Une carte que tu ne peux plus couvrir est grisée.</span></div>
+ <div class="obb"><b>Si tu ne gagnes rien</b><span>${C?'Tu deviens <b>fournisseur de secours</b> : l’État te confie au hasard les clients d’un fournisseur qui a fait faillite.':'Tu deviens <b>acheteur obligé</b> : l’État t’oblige à racheter au hasard la production d’un des parcs restants.'} Avec une petite marge.</span></div>
  <h3>À quoi faire attention</h3>
- <p>Une marge trop basse te fait gagner la carte, mais si le marché tourne mal pendant l’année, tu perds de l’argent. Une marge trop haute te fait perdre la carte. Et la marge n’est pas tout : ${C?'un client rouge en prévisibilité te fera payer des erreurs pendant les journées':'un parc rouge en prévisibilité te fera payer des erreurs pendant les journées'}.</p>
- <div class="row"><button class="btn main big2" type="button" data-ob="ph${kd}">Voir les ${C?'clients':'parcs'}</button></div></div>`}
+ <p>Une marge trop basse te fait gagner la carte, mais si l’année tourne mal, tu perds de l’argent. Une marge trop haute te fait perdre la carte. Et une carte rouge en prévisibilité te coûtera des erreurs de prévision pendant les journées.</p>${obNav(K,'3 / 3',1,C?'Voir les clients':'Voir les parcs')}</div>`}
 const AOKN={C:'clients',P:'producteurs'};
 const tcolOfId=(st,id)=>{const i=st.teams.findIndex(t=>t.id===id);return['#FFFD82','#FF9EC4','#A0E7FF','#C3A6FF','#9BE564','#FFB86B','#7FDBFF'][i%7]};
-function aoCardHTML(st,kind,i,x){x=x||{};const c=kind==='C'?CONS[i]:PROD[i],S=aoSheet(st,kind,i),mw=kind==='C'?c.mw:(c.w||c.s||c.h);
- return`<div class="aoc ${x.cls||''}" style="--k:${kind==='C'?'#FF9EC4':'#14D3A9'}"><div class="aoh"><span>${kind==='C'?'Client':'Producteur'}</span><b>${N(mw)} MW · ${N(S.v)} MWh</b></div><h4>${esc(c.n)}</h4>${CIMG(c.img,x.h||150)}
- <div class="aon">${NOTEK.map(k=>`<div><i style="background:${NCOL[c.no[k][0]]}"></i><b>${NOTEN[k]}</b><span>${esc(c.no[k][1])}</span></div>`).join('')}</div>${x.extra?`<div class="aox">${x.extra}</div>`:''}</div>`}
+function aoCardHTML(st,kind,i,x){x=x||{};const c=kind==='C'?CONS[i]:PROD[i],S=aoSheet(st,kind,i);
+ const head=`<div class="aoh"><span>${kind==='C'?'Client':'Producteur'}</span><b>${MWD(S.v,c.ty)} MW · ${GWH(S.v)}</b></div><h4>${esc(c.n)}</h4>`;
+ if(x.compact)return`<div class="aoc cmp ${x.cls||''}" style="--k:${kind==='C'?'#FF9EC4':'#14D3A9'}">${head}${CIMG(c.img,x.h||120)}<div class="aopt">${NOTEK.map(k=>`<span title="${esc(NO(st,kind,i,k)[1])}"><i style="background:${NCOL[NO(st,kind,i,k)[0]]}"></i>${NOTEN[k]}</span>`).join('')}</div>${x.extra?`<div class="aox">${x.extra}</div>`:''}</div>`;
+ return`<div class="aoc ${x.cls||''}" style="--k:${kind==='C'?'#FF9EC4':'#14D3A9'}">${head}${CIMG(c.img,x.h||150)}
+ <div class="aon">${NOTEK.map(k=>`<div><i style="background:${NCOL[NO(st,kind,i,k)[0]]}"></i><b>${NOTEN[k]}</b><span>${esc(NO(st,kind,i,k)[1])}</span></div>`).join('')}</div>${x.extra?`<div class="aox">${x.extra}</div>`:''}</div>`}
+const aoSheetHTML=(st,kd,i)=>{const S=aoSheet(st,kd,i),c=kd==='C'?CONS[i]:PROD[i],sg=v=>(v>0?'+':v<0?'−':'')+EU(Math.abs(v)).replace(' €','')+' €';
+ return`<div class="aosh"><p class="aosht">Fiche de prix · €/MWh</p>${S.L.map(([l,k,v])=>`<div><span>${k!=='M'&&k!=='F'?`<i style="background:${NCOL[NO(st,kd,i,k)[0]]}"></i>`:'<i></i>'}${esc(l)}</span><b>${k==='M'?EU(v):sg(v)}</b></div>`).join('')}<div class="tot"><span><i></i>Prix de base</span><b>${EU(S.base)}</b></div>
+ <p class="aoshn">${kd==='C'?'Le prix de base est le prix auquel tu ne gagnes ni ne perds, si l’année se passe comme prévu. Coûts fixes du métier : réserves payées à RTE, garanties de capacité et coût de l’argent immobilisé, les mêmes pour tous les clients.':'Le prix de base est le prix d’achat auquel tu ne gagnes ni ne perds, si l’année se passe comme prévu.'}</p>
+ <div><span><i></i>${kd==='C'?'Le client refuse de payer plus de':'Le parc refuse d’être payé moins de'}</span><b>${EU(S.lim)}</b></div>
+ <div><span><i></i>Marge habituelle</span><b>${EU(S.nm)}</b></div><p class="aoshn">${esc(NMWHY[c.ty]||'')}</p></div>`};
+
 function aoLegend(kind){return`<div class="aol">${NOTEK.map(k=>`<div><b>${NOTEN[k]}</b><span>${esc(NOTED[kind][k])}</span></div>`).join('')}<div class="aolc"><span><i style="background:${NCOL.v}"></i>bon pour toi</span><span><i style="background:${NCOL.o}"></i>moyen</span><span><i style="background:${NCOL.r}"></i>risqué</span></div></div>`}
 const FIXMAX={F:150,R:100,X:100},FIXN={F:'Achat pour tes clients',R:'Vente de ta production',X:'Vente de ta centrale (blocs de pointe)'};
 const fixSum=(L,r)=>(L&&L[r]||[]).reduce((a,x)=>a+x.pct,0);
@@ -1116,10 +1147,11 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
    const title=A.round>=3&&A.round!==4?`Résultat des enchères ${AOKN[k]}`:A.round===4?`Tour de rattrapage · ${AOKN[k]}`:`Appel d’offres ${AOKN[k]} · ${A.round===1?'premier tour':'offre finale'}`;
    const rule=k==='C'?'Tu proposes un prix de vente au client. Le moins cher gagne.':'Tu proposes un prix d’achat de sa production. Le plus offrant gagne.';
    let body='';
-   if(A.round===4){body=`<div class="say" style="margin-top:10px">Équipes sans ${k==='C'?'client':'producteur'} : <b>${need.map(id=>esc(st.teams.find(t=>t.id===id).name)).join(', ')}</b>. Elles font une dernière offre sur les cartes restantes. Les autres attendent.</div><div class="aogrid">${aoLeft(st,k).map(ci=>aoCardHTML(st,k,ci)).join('')}</div>`}
-   else if(A.round<3){body=`<div class="aogrid">${cat.map(ci=>{let ex='';if(A.round===2){const rk=aoRank(st,k,ci);ex=`<div class="aork">${rk.length?rk.map((x,n)=>`<span style="--c:${tcolOfId(st,x.t)}">${n+1}. ${esc(st.teams.find(t=>t.id===x.t).name)}</span>`).join(''):'<span class="mut" style="border-color:transparent;padding-left:0">Aucune offre</span>'}</div>`}return aoCardHTML(st,k,ci,{extra:ex})}).join('')}</div>`}
+   if(A.round===4){body=`<div class="say" style="margin-top:10px">Équipes sans ${k==='C'?'client':'producteur'} : <b>${need.map(id=>esc(st.teams.find(t=>t.id===id).name)).join(', ')}</b>. Elles font une dernière offre sur les cartes restantes. Les autres attendent.</div><div class="aogrid">${aoLeft(st,k).map(ci=>aoCardHTML(st,k,ci,{compact:1})).join('')}</div>`}
+   else if(A.round<3){body=`<div class="aogrid">${cat.map(ci=>{let ex='';if(A.round===2){const rk=aoRank(st,k,ci);ex=`<div class="aork">${rk.length?rk.map((x,n)=>`<span style="--c:${tcolOfId(st,x.t)}">${n+1}. ${esc(st.teams.find(t=>t.id===x.t).name)}</span>`).join(''):'<span class="mut" style="border-color:transparent;padding-left:0">Aucune offre</span>'}</div>`}return aoCardHTML(st,k,ci,{extra:ex,compact:1})}).join('')}</div>`}
    else{const res=A.res[k]||[];body=`<div class="scroll"><table><tr><th class="w">Carte</th><th class="w">Gagnée par</th><th>Prix</th><th>Marge</th><th class="w">Deuxième</th></tr>${res.map(r=>{const c=k==='C'?CONS[r.c]:PROD[r.c],S=aoSheet(st,k,r.c),tm=st.teams.find(t=>t.id===r.t);return`<tr><td class="w">${esc(c.n)}</td><td class="w"><b style="color:${tcolOfId(st,r.t)}">${esc(tm.name)}</b>${r.how!=='gagné'?` <span class="mut">(${r.how==='secours'?(k==='C'?'fournisseur de secours':'acheteur obligé'):r.how})</span>`:''}</td><td>${E(S.price(r.m))}</td><td>${r.m.toFixed(2).replace('.',',')} €</td><td class="w">${r.sec?`${esc(st.teams.find(t=>t.id===r.sec.t).name)} · ${r.sec.m.toFixed(2).replace('.',',')} €`:'—'}</td></tr>`}).join('')}</table></div><div class="aoplh">${st.teams.map(tm=>{const v=['C','P'].reduce((a,q)=>a+(A.res[q]||[]).filter(r=>r.t===tm.id).reduce((b,r)=>b+r.m*aoSheet(st,q,r.c).v,0),0),n=['C','P'].reduce((a,q)=>a+(A.res[q]||[]).filter(r=>r.t===tm.id).length,0);return`<div style="--c:${tcolOfId(st,tm.id)}"><span>${esc(tm.name)}</span><b>${KE(v)}</b><small>${n} contrat${n>1?'s':''} signé${n>1?'s':''}</small></div>`}).join('')}</div><p class="hint">Marge en €/MWh. Une carte n’est gagnée que si l’équipe a encore assez de garanties. Les équipes sans carte la reçoivent par tirage au sort, avec 1 € de marge de moins que la normale. Les dernières cartes sont gardées pour elles.</p>`}
-   el.innerHTML=banner+`<h2>${title}</h2><div class="say">${rule} Pas de nombre maximum : chaque contrat gagné bloque des garanties (15 % de sa valeur), et le budget de garanties est le même pour tous. Une équipe qui ne gagne rien devient ${k==='C'?'<b>fournisseur de secours</b> : elle récupère au hasard le portefeuille d’un fournisseur en faillite':'<b>acheteur obligé</b> : elle doit racheter au hasard la production d’un des parcs restants'}, à un prix fixé par l’État. ${A.round===1?'Chaque équipe fait ses offres en secret sur son portable.':A.round===2?'Le classement du premier tour est affiché, sans les prix. Seules les équipes qui ont fait une offre au premier tour peuvent la modifier.':''}</div>
+   const tl=A.round<3||A.round===4?`<div class="aotm"><span>Temps indicatif</span><b id="aotm" data-t0="${A.t0||0}" data-d="${A.dur||90}">${A.dur||90} s</b><button class="btn" type="button" data-aod="-30">− 30 s</button><button class="btn" type="button" data-aod="30">+ 30 s</button></div>`:'';
+   el.innerHTML=banner+`<div class="aoti"><h2>${title}</h2>${tl}</div>`+`<div class="say">${rule} Pas de nombre maximum : chaque contrat gagné bloque des garanties (15 % de sa valeur), et le budget de garanties est le même pour tous. Une équipe qui ne gagne rien devient ${k==='C'?'<b>fournisseur de secours</b> : elle récupère au hasard le portefeuille d’un fournisseur en faillite':'<b>acheteur obligé</b> : elle doit racheter au hasard la production d’un des parcs restants'}, à un prix fixé par l’État. ${A.round===1?'Chaque équipe fait ses offres en secret sur son portable.':A.round===2?'Le classement du premier tour est affiché, sans les prix. Seules les équipes qui ont fait une offre au premier tour peuvent la modifier.':''}</div>
    ${A.round<3?aoLegend(k):''}${body}${A.round<3||A.round===4?`<p class="hint">${sent}/${hn} équipe${hn>1?'s ont':' a'} envoyé ${hn>1?'leurs':'ses'} offres. Les robots ont joué.</p>`:''}${A.round===3&&need.length&&aoLeft(st,k).length?`<div class="say">${need.map(id=>esc(st.teams.find(t=>t.id===id).name)).join(', ')} n’${need.length>1?'ont':'a'} rien gagné : un tour de rattrapage suit, sur les ${aoLeft(st,k).length} cartes restantes.</div>`:''}`;return}
   if(st.phase==='teams'){el.innerHTML=banner+`<h2>Vos périmètres d’équilibre</h2>${aoRes()}<p class="mut">Les lots sont attribués. Les objectifs personnels sont secrets : ils sont sur vos portables. Écrans d’équipe : ${st.teams.filter(t=>!t.style).map(t=>`${esc(t.name)} → <span class="mono">?r=${st.room}&t=${t.id.slice(1)}</span>`).join(' · ')}</p><div class="cols">${st.teams.map(t=>{const m=memb(st,t.id);return`<div class="tbox"><b>${esc(t.name)}</b>${t.style?` <span class="mut">robot, stratégie ${STYLE[t.style].d}</span>`:''}<div class="chips">${['F','R','X','K'].map(r=>m[r]?`<span class="chip"><span class="tag" style="background:${RCOL[r]}">${RIMG(r)}</span>${esc(m[r].name)}</span>`:'').join('')}</div>${teamCards(t,1)}</div>`}).join('')}</div>
    <div class="say">Chaque équipe vend à ses clients et achète à ses producteurs aux prix fixés pendant les enchères, toute l’année. Le jeu se déroule sur ${st.days.length} journées : ${st.days.map(k=>esc(DAYS[k].date)).join(', ')}.</div>`;return}
@@ -1188,7 +1220,7 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
   if(k){h+=`<div class="scroll"><table><tr><th class="w">Équipe</th>${['F','R','X','K'].map(r=>`<th>${r}</th>`).join('')}</tr>${st.teams.map(t=>`<tr><td class="w">${TICON(st,t)}${esc(t.name)}</td>${['F','R','X','K'].map(r=>{const D=decOf(k)[r];if(!D)return'<td class="mut">·</td>';const x=dv(st,k,t,r,false);return`<td>${esc(optL(D,x.i))}</td>`}).join('')}</tr>`).join('')}</table></div>`}
   h+=`<h3>Joueurs</h3>${st.players.map(p=>`<div class="row" style="align-items:center;margin-top:6px"><span style="flex:1">${esc(p.name)}${p.team?' · '+tname(p.team)+' · '+(p.role||'spectateur'):''}</span>${st.phase!=='lobby'&&!p.role?`<button class="btn sm" data-seat="${esc(p.id)}" type="button">Placer</button>`:''}<button class="btn sm" data-del="${esc(p.id)}" type="button">Retirer</button></div>`).join('')}
   <div class="row"><button class="btn sm" id="reset" type="button" style="border-color:var(--neg);color:var(--neg)">Nouvelle salle (efface tout)</button></div>`;el.innerHTML=h}
- function render(){stage();side();gmView()}
+ function render(){setDG(st);stage();side();gmView()}
  /* équipes */
  function formTeams(){const ps=st.players.filter(p=>!st.ban.includes(p.id)).sort(()=>Math.random()-.5),n=ps.length,h=n<=3?Math.max(1,n):Math.ceil(n/4);
   st.teams=Array.from({length:h},(_,i)=>({id:'t'+(i+1),name:TEAMN[i],style:null}));ps.forEach((p,i)=>{p.team='t'+(i%h+1)})}
@@ -1197,7 +1229,7 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
   const h=st.teams.length,nr=h<=3?3:0;['S','M','P'].slice(0,nr).forEach((sty,j)=>st.teams.push({id:'r'+(j+1)+sty,name:STYLE[sty].n,style:sty}));
   st.teams.filter(t=>!t.style).forEach(t=>{const ms=st.players.filter(p=>p.team===t.id);['F','R','X','K'].forEach((r,i)=>{if(ms[i])ms[i].role=r});ms.slice(4).forEach(p=>p.role=null)});
   st.players.forEach(p=>{if(p.role){const L=OBJ[p.role];p.obj=L[Math.floor(Math.random()*L.length)].k}else p.obj=null});
-  st.days=f.days.map(k=>k==='DX'?(Math.random()<.5?'D':'D2'):k);st.dec={};st.V={};st.hist=[];st.d=0;st.sub=0;dealCards(st,st.seed);freeze(st);aoSetup(st);aoRobots(st,'C',1);st.phase='AO';evt('Équipes formées, cartes tirées')}
+  st.days=f.days.map(k=>k==='DX'?(Math.random()<.5?'D':'D2'):k);st.dec={};st.V={};st.hist=[];st.d=0;st.sub=0;dealCards(st,st.seed);freeze(st);aoSetup(st);aoRobots(st,'C',1);st.ao.t0=Date.now();st.ao.dur=st.ao.dur||90;st.phase='AO';evt('Équipes formées, cartes tirées')}
  function startDay(d){st.d=d;st.clr=null;st.idInfo=null;st.phase=fmtOf(st).mois&&d>0?'M':'EV';snd('flip')}
  function settleNow(){const d=st.d,res=settleDay(st,d,null),tal={},pts={},why={},aps={};
   st.teams.forEach(t=>{const a=settleDay(st,d,t.id).per[t.id],o=res.per[t.id];aps[t.id]=a;tal[t.id]=o.net-a.net;pts[t.id]=Math.round(res.per[t.id].net/1000);why[t.id]=whyOf(o,a)});
@@ -1217,7 +1249,7 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
   if(P.length%10===0)save()},1000);
  function advance(){if(Date.now()-lastAdv<700)return;lastAdv=Date.now();const f=fmtOf(st);
   switch(st.phase){case'lobby':if(!st.teams.length){formTeams();break}setupYear();break;
-   case'AO':{const A=st.ao;if(A.round===1){aoRobots(st,A.kind,2);A.round=2}else if(A.round===2){aoAlloc(st,A.kind);A.round=3;snd('deal')}else if(A.round===3&&aoNeed(st,A.kind).length&&aoLeft(st,A.kind).length){aoRobotsR(st,A.kind);A.round=4}else if(A.round===4){aoAllocR(st,A.kind);A.round=5;snd('deal')}else if(A.kind==='C'){A.kind='P';A.round=1;aoRobots(st,'P',1)}else{aoFinish(st);freeze(st);st.phase='teams'}snd('flip');break}
+   case'AO':{const A=st.ao;A.t0=Date.now();if(A.round===1){aoRobots(st,A.kind,2);A.round=2}else if(A.round===2){aoAlloc(st,A.kind);A.round=3;snd('deal')}else if(A.round===3&&aoNeed(st,A.kind).length&&aoLeft(st,A.kind).length){aoRobotsR(st,A.kind);A.round=4}else if(A.round===4){aoAllocR(st,A.kind);A.round=5;snd('deal')}else if(A.kind==='C'){A.kind='P';A.round=1;aoRobots(st,'P',1)}else{aoFinish(st);freeze(st);st.phase='teams'}snd('flip');break}
    case'teams':st.phase='T';st.sub=0;liveInit();snd('flip');break;
    case'T':if(st.sub<f.win-1)st.sub++;else if(f.cap)st.phase='CAP';else startDay(0);break;
    case'CAP':startDay(0);break;case'M':st.phase='EV';break;
@@ -1255,6 +1287,7 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
   else if(t.dataset.fmt&&st.phase==='lobby'){st.fmt=t.dataset.fmt;save();render()}
   else if(t.id==='form'&&st.phase==='lobby'){formTeams();save();render()}
   else if(t.id==='addT'&&st.phase==='lobby'&&st.teams.length<6){st.teams.push({id:'t'+(st.teams.length+1),name:TEAMN[st.teams.length],style:null});save();render()}
+  else if(t.dataset.aod&&st.ao){st.ao.dur=Math.max(30,(st.ao.dur||90)+ +t.dataset.aod);save();render()}
   else if(t.dataset.mv&&st.phase==='lobby'){const p=st.players.find(x=>x.id===t.dataset.mv);if(!p||!st.teams.length)return;const i=st.teams.findIndex(x=>x.id===p.team);p.team=st.teams[(i+1)%st.teams.length].id;save();render()}
   else if(t.dataset.vol!==undefined&&st.phase==='R'){st.V[st.d]=+t.dataset.vol;save();render()}
   else if(t.dataset.seat){const p=st.players.find(x=>x.id===t.dataset.seat);if(!p)return;const tm=humans(st).map(x=>({x,m:memb(st,x.id)})).find(o=>['F','R','X','K'].some(r=>!o.m[r]));if(!tm){alert('Toutes les équipes sont complètes.');return}const r=['F','R','X','K'].find(r=>!tm.m[r]);p.team=tm.x.id;p.role=r;p.obj=OBJ[r][0].k;evt(`<b>${esc(p.name)}</b> rejoint ${esc(tm.x.name)} (${ROLES[r]})`);save();render()}
@@ -1320,7 +1353,7 @@ function phone(room){
  const act=m=>{const n=Date.now(),full={...m,n,id:me.id,tok:me.tok};psend(full);pend={m:full,n,t:n,k:st&&pk(st)}};
  $('#app').innerHTML=`<div class="phone" id="ph"></div><div id="live" class="sr" aria-live="polite"></div>`;
  const P=()=>st&&st.players.find(p=>p.id===me.id);
- function view(){const el=$('#ph');
+ function view(){setDG(st);const el=$('#ph');
   if(document.activeElement&&(document.activeElement.id==='tnm'||document.activeElement.dataset&&document.activeElement.dataset.aom))return;
   if(out){el.innerHTML=`<div class="card res"><h2>${out==='full'?'Salle pleine':'Tu as été retiré'}</h2><p class="hint">Suis le grand écran !</p></div>`;return}
   if(!me.name){el.innerHTML=`<div class="card"><h2>Salle ${esc(room)}</h2><label class="f" for="nm">Ton prénom</label><input type="text" id="nm" maxlength="16" autocomplete="given-name"><div class="row"><button class="btn main" id="jn" type="button">Entrer</button></div></div>`;return}
@@ -1331,25 +1364,25 @@ function phone(room){
   const tabs=`<div class="seg" style="margin-bottom:10px"><button type="button" data-tab="me" aria-pressed="${tab==='me'}">Ma décision</button><button type="button" data-tab="team" aria-pressed="${tab==='team'}">Mon équipe</button></div>`;
   const kk=pk(st),soloTabs=solo?`<div class="seg" style="margin-bottom:10px">${['F','R','X','K'].map(r=>{const dn=kk&&decOf(kk)[r]&&st.dec[kk]&&st.dec[kk][t.id]&&st.dec[kk][t.id][r]!=null;const nd=kk&&!decOf(kk)[r];return`<button type="button" data-solo="${r}" ${nd?'disabled title="Rien à décider à cette étape"':''} aria-pressed="${pR===r}" style="${nd?'opacity:.3;':''}flex:1;min-height:44px;font-weight:800;border:0;background:${pR===r?RCOL[r]:'transparent'};color:${pR===r?'#0a1120':'var(--ink)'}">${r}${dn?' ✓':kk&&decOf(kk)[r]?' •':''}</button>`}).join('')}</div><p class="hint" style="margin:-4px 0 10px">Tu es seul dans ton équipe : tu tiens les 4 postes. Passe de l’un à l’autre ici.</p>`:'';
   const hd=soloTabs+`<div class="me" style="--c:${RCOL[pR]}"><div class="k">${esc(t.name)} · ${esc(PHN[st.phase]||'')}${st.days.length&&!['teams','AO','T','CAP','Y'].includes(st.phase)?' · journée '+(st.d+1):''}</div><div class="nm">${ROLES[pR]} · ${RJOB[pR].n}</div><p class="hint" style="margin:4px 0 0">${RJOB[pR].j}</p></div>`;
-  if(st.phase==='AO'&&st.ao&&!obSeen(st,t,'brief')){el.innerHTML=obBrief(st,t);return}
-  if(st.phase==='AO'&&st.ao&&st.ao.round<3&&!obSeen(st,t,'ph'+st.ao.kind)){el.innerHTML=obPhase(st,t,st.ao.kind);return}
+  if(st.phase==='AO'&&st.ao&&!obSeen(st,t,'brief')){el.innerHTML=obBrief(st,t,!obSeen(st,t,'brief1')?1:!obSeen(st,t,'brief2')?2:3);return}
+  if(st.phase==='AO'&&st.ao&&st.ao.round<3&&!obSeen(st,t,'ph'+st.ao.kind)){const K='ph'+st.ao.kind;el.innerHTML=obPhase(st,t,st.ao.kind,!obSeen(st,t,K+'1')?1:!obSeen(st,t,K+'2')?2:3);return}
   if(st.phase==='AO'&&st.ao){const A=st.ao,kd=A.kind,cat=aoCat(st,kd),ob=st.tobj[t.id],key=kd+A.round;
    if(A.round===3||A.round===5||(A.round===4&&!aoNeed(st,kd).includes(t.id))){const mine=(A.res[kd]||[]).filter(r=>r.t===t.id);el.innerHTML=`<div class="card"><h2>Tes ${AOKN[kd]}</h2>${mine.length?mine.map(r=>aoCardHTML(st,kd,r.c,{h:190,extra:`<p class="aopr">${r.how==='gagné'?'Gagné':r.how==='secours'?(kd==='C'?'Tiré au sort : fournisseur de secours':'Tiré au sort : acheteur obligé'):'Attribué d’office'} · prix ${E(aoSheet(st,kd,r.c).price(r.m))} · marge ${r.m.toFixed(2).replace('.',',')} €/MWh</p>`})).join(''):'<p class="hint">Aucune carte.</p>'}<p class="hint">Regarde le grand écran.</p></div>`;return}
    const rr=A.round===4?3:A.round,sent=A.off[kd][rr][t.id];if(!aoDraft[key]){aoDraft[key]={};const src=sent||(A.round===2?A.off[kd][1][t.id]:null)||{};Object.entries(src).forEach(([i,v])=>aoDraft[key][i]=v)}
    const D=aoDraft[key],list=A.round===4?aoLeft(st,kd):A.round===2?cat.filter(i=>(A.off[kd][1][t.id]||{})[i]!=null):cat;
    const used=aoUsed(st,t,kd,D),prevT=Object.entries(D).reduce((a,[i,m])=>a+(m!=null?m*aoSheet(st,kd,+i).v:0),0);
-   const objTxt=ob.k==='rent'?`${TOBJ.rent.d} ${E(ob.target).replace('/MWh','')}.`:ob.k==='secu'?`${TOBJ.secu.d} ${E(ob.target).replace('/MWh','')} sur une journée.`:TOBJ.conq.d;
+   const objTxt=ob.k==='rent'?`Finir la partie avec un résultat d’au moins ${KE(ob.target)}.`:ob.k==='secu'?`Ne jamais perdre plus de ${KE(ob.target)} sur une journée.`:TOBJ.conq.d;
    const cards=list.map(i=>{const S=aoSheet(st,kd,i),on=D[i]!=null,m=on?D[i]:S.nm,pr=S.price(m),bad=kd==='C'?pr>S.lim:pr<S.lim,aff=kd==='P'?aoAff(st,t,i):null,rk=A.round===2?aoRank(st,kd,i).findIndex(x=>x.t===t.id)+1:0;
-    return aoCardHTML(st,kd,i,{h:190,extra:`${aff?`<p class="aoaf" style="--c:${NCOL[aff[0]]}"><i></i>${esc(aff[1])}</p>`:''}${rk?`<p class="aopr">Après le premier tour : <b>${rk}${rk===1?'er':'e'}</b> sur ${aoRank(st,kd,i).length}</p>`:''}
-     <details class="aosh"><summary>Fiche de prix</summary>${S.L.map(([l,v])=>`<div><span>${esc(l)}</span><b>${(v>0&&l!=='Prix du marché'?'+':'')+v} €</b></div>`).join('')}<div class="tot"><span>Prix de base</span><b>${S.base} €</b></div><div><span>${kd==='C'?'Prix maximum accepté par le client':'Prix minimum demandé par le producteur'}</span><b>${S.lim} €</b></div></details>
+    return aoCardHTML(st,kd,i,{h:190,extra:`${aff?`<p class="aoaf" style="--c:${NCOL[aff[0]]}"><i></i>${esc(aff[1])}</p>`:''}${rk?(()=>{const L=aoRank(st,kd,i),me=L[rk-1],d=rk>1?me.m-L[0].m:(L[1]?L[1].m-me.m:null);const fx=d==null?'':d<.5?'moins de 0,50 €':d<2?'entre 0,50 € et 2 €':'plus de 2 €';return`<p class="aopr">Après le premier tour : <b>${rk}${rk===1?'er':'e'}</b> sur ${L.length}.${d==null?' Personne d’autre n’a fait d’offre.':rk===1?` Ton avance sur le deuxième : ${fx} de marge.`:` Ton retard sur le premier : ${fx} de marge.`}</p>`})():''}
+     ${aoSheetHTML(st,kd,i)}
      ${aoSigned(st,t)+aoColl(st,kd,i)>ob.env?'<p class="aopr neg">Garanties insuffisantes pour ce contrat.</p>':`<label class="aoon"><input type="checkbox" data-aoon="${i}" ${on?'checked':''} ${A.round===2?'disabled':''}> Je fais une offre · garanties ${KE(aoColl(st,kd,i))}</label>`}
-     <div class="aosl" ${on?'':'hidden'}><div class="aov"><span>Ta marge</span><b id="aom${i}">${m.toFixed(2).replace('.',',')} €/MWh</b></div><input type="range" data-aom="${i}" min="${(S.nm-6).toFixed(2)}" max="${(S.nm+6).toFixed(2)}" step="0.05" value="${m}"><div class="aov"><span>Marge normale</span><b class="sm">${S.nm.toFixed(2).replace('.',',')} €</b></div><div class="aov"><span>${kd==='C'?'Prix de vente':'Prix d’achat'}</span><b class="sm ${bad?'neg':''}" id="aop${i}">${pr.toFixed(2).replace('.',',')} €</b></div><div class="aov"><span>Résultat prévu</span><b class="sm" id="aoq${i}">${KE(m*S.v)}</b></div></div>`})}).join('');
-   el.innerHTML=`<div class="card"><div class="stepb">${A.round===4?`Tour de rattrapage · ${AOKN[kd]}`:`Appel d’offres ${AOKN[kd]} · ${A.round===1?'premier tour':'offre finale'}`}<br>${A.round===4?'Tu n’as rien gagné : fais une offre sur une des cartes restantes, la meilleure gagne.<br>':''}<small>${kd==='C'?'Tu proposes un prix de vente : le moins cher gagne.':'Tu proposes un prix d’achat de la production : le plus offrant gagne.'} Autant de cartes que tes garanties le permettent. Ton prix = prix de base de la fiche ${kd==='C'?'+':'−'} ta marge.</small></div>
-   <div class="aoobj"><b>Ton objectif secret · ${TOBJ[ob.k].n}</b><span>${esc(objTxt)}</span></div>
+     <div class="aosl" ${on?'':'hidden'}>${kd==='C'?`<div class="aov"><span>Ta marge</span><b id="aom${i}">${EU(m)}/MWh</b></div><input type="range" data-aom="${i}" min="${(S.nm-6).toFixed(2)}" max="${(S.nm+6).toFixed(2)}" step="0.05" value="${m}">`:`<div class="aov"><span>Ton prix d’achat</span><b id="aom${i}">${EU(S.price(m))}/MWh</b></div><input type="range" data-aom="${i}" data-px="1" min="${S.price(S.nm+6).toFixed(2)}" max="${S.price(S.nm-6).toFixed(2)}" step="0.05" value="${S.price(m)}">`}<div class="aov"><span>${kd==='C'?'Ton prix de vente':'Ta marge'}</span><b class="sm ${bad?'neg':''}" id="aop${i}">${kd==='C'?EU(pr):EU(m)}</b></div><div class="aov"><span>Résultat prévu</span><b class="sm" id="aoq${i}">${KE(m*S.v)}</b></div></div>`})}).join('');
+   el.innerHTML=`<div class="card"><div class="stepb">${A.round===4?`Tour de rattrapage · ${AOKN[kd]}`:`Appel d’offres ${AOKN[kd]} · ${A.round===1?'premier tour':'offre finale'}`}<br>${A.round===4?'Tu n’as rien gagné : fais une offre sur une des cartes restantes, la meilleure gagne.<br>':''}<small>${kd==='C'?'Tu proposes un prix de vente : le moins cher gagne.':'Tu proposes un prix d’achat de la production : le plus offrant gagne.'} Autant de cartes que tes garanties le permettent. ${kd==='C'?'Ton prix de vente = prix de base de la fiche + ta marge.':'Tu fixes ton prix d’achat ; ta marge = prix de base de la fiche − ton prix.'}</small></div>
+   ${A.t0?`<div class="aotm p"><span>Temps indicatif</span><b id="aotmp" data-t0="${A.t0}" data-d="${A.dur||90}"></b></div>`:''}<div class="aoobj"><b>Ton objectif secret · ${TOBJ[ob.k].n}</b><span>${esc(objTxt)}</span></div>
    ${(()=>{const sg=['C','P'].reduce((a,q)=>a+(A.res[q]||[]).filter(r=>r.t===t.id).reduce((b,r)=>b+r.m*aoSheet(st,q,r.c).v,0),0),nsg=['C','P'].reduce((a,q)=>a+(A.res[q]||[]).filter(r=>r.t===t.id).length,0),tgt=ob.k==='rent'?ob.target:0;
     return`<div class="aopl"><div><span>Déjà signé</span><b>${KE(sg)}</b><small>${nsg} contrat${nsg>1?'s':''}</small></div><div><span>Tes offres en cours</span><b id="aopt2">${KE(prevT)}</b><small>si tu gagnes tout</small></div><div class="tot"><span>Total possible</span><b id="aopt3" data-sg="${Math.round(sg)}">${KE(sg+prevT)}</b><small>${tgt?`objectif ${KE(tgt)}`:'avant aléas de l’année'}</small></div></div>`})()}
-   <div class="aoenv"><span>Garanties</span><i><em id="aoe" style="width:${Math.min(100,Math.round(100*used/Math.max(1,ob.env)))}%;${used>ob.env?'background:var(--neg)':''}"></em></i><b id="aoet">${KE(used)} / ${KE(ob.env)}</b></div>
-   <p class="hint" id="aogh">Chaque contrat bloque 15 % de sa valeur en garanties. La jauge compte tes contrats signés et toutes tes offres, comme si tu gagnais tout. ${used>ob.env?'<b class="neg">Au-delà du budget, tu ne pourras pas tout gagner : les offres les moins chères passent d’abord.</b>':''}<span hidden id="aopt"></span></p>
+   ${(()=>{const sg=aoSigned(st,t);return`<div class="aoenv"><span>Garanties</span><i><em class="sg" style="width:${Math.min(100,Math.round(100*sg/Math.max(1,ob.env)))}%"></em><em id="aoe" class="of" style="width:${Math.max(0,Math.min(100,Math.round(100*(used-sg)/Math.max(1,ob.env))))}%"></em></i><b id="aoet">${KE(ob.env-used)} libres</b></div><div class="aoleg"><span><i class="sg"></i>Contrats signés ${KE(sg)}</span><span><i class="of"></i>Tes offres en cours ${KE(used-sg)}</span></div>`})()}
+   <p class="hint" id="aogh">Chaque contrat bloque 15 % de sa valeur en garanties. Tes offres ne bloquent rien tant que tu ne les as pas gagnées. ${used>ob.env?'<b class="neg">Si tu gagnais tout, tu dépasserais ton budget : tu ne gagneras qu’une partie de ces offres, les plus compétitives d’abord.</b>':''}<span hidden id="aopt"></span></p>
    ${cards}<p class="hint"><button class="lnk" type="button" data-obr="1">Relire l’explication de cette phase</button></p><div class="row"><button class="btn main big2" id="aosend" type="button">${sent?'Modifier mes offres':'Envoyer mes offres'}</button></div>${sent?'<div class="okb">Offres envoyées ✓</div>':''}</div>`;return}
   if(tab==='team'){el.innerHTML=`<div class="card">${tabs}${hd}${dashHTML(st,t,true)}</div>`;return}
   const v=st.view[t.id],k=pk(st);let body='';
@@ -1390,15 +1423,15 @@ function phone(room){
   else if(b.dataset.tab){tab=b.dataset.tab;lastKey='';view()}
   else if(b.dataset.solo){soloRole=b.dataset.solo;draft=null;tab='me';lastKey='';view();scrollTo(0,0)}
   else if(b.dataset.op!==undefined){draft=+b.dataset.op;view()}
-  else if(b.dataset.obr){const p=P(),t=st.teams.find(x=>x.id===p.team);try{const o=ls.get(OBK(st,t))||{};delete o['ph'+st.ao.kind];ls.set(OBK(st,t),o)}catch(e){}lastKey='';view();scrollTo(0,0)}
+  else if(b.dataset.obr){const p=P(),t=st.teams.find(x=>x.id===p.team);try{const o=ls.get(OBK(st,t))||{};const K='ph'+st.ao.kind;delete o[K];delete o[K+'1'];delete o[K+'2'];ls.set(OBK(st,t),o)}catch(e){}lastKey='';view();scrollTo(0,0)}
   else if(b.dataset.ob){const p=P(),t=st.teams.find(x=>x.id===p.team);obSet(st,t,b.dataset.ob);lastKey='';view();scrollTo(0,0)}
   else if(b.id==='aosend'){const A=st.ao;act({type:'bids',kind:A.kind,round:A.round,o:aoDraft[A.kind+A.round]||{}});buzz(30);b.textContent='Envoyé !'}
   else if(b.dataset.tr!==undefined){trSel=+b.dataset.tr;lastKey='';view()}
   else if(b.id==='fxb'){const p=P();if(!p)return;const t=st.teams.find(x=>x.id===p.team);const left=FIXMAX[curR]-fixSum(st.fixL[t.id],curR);act({type:'fix',r:curR,pct:Math.min(trSel,left)});buzz([30,40,30]);b.disabled=true;b.textContent='Fixé !'}
   else if(b.id==='val'){const p=P(),k=pk(st);if(!p||!k)return;const t=st.teams.find(x=>x.id===p.team),i=draft!=null?draft:prevChoice(st,k,t,curR||p.role);act({type:'dec',k,i,r:(soloRole||P().role)!==curR||soloRole?curR:undefined});draft=null;buzz(30)}});
- const aoRefresh=()=>{const A=st&&st.ao;if(!A)return;const p=P(),t=st.teams.find(x=>x.id===p.team),kd=A.kind,D=aoDraft[kd+A.round]||{},ob=st.tobj[t.id],used=aoUsed(st,t,kd,D),pv=Object.entries(D).reduce((a,[i,m])=>a+(m!=null?m*aoSheet(st,kd,+i).v:0),0);const e=$('#aoe');if(e){e.style.width=Math.min(100,Math.round(100*used/Math.max(1,ob.env)))+'%';e.style.background=used>ob.env?'var(--neg)':''}const et=$('#aoet');if(et)et.textContent=KE(used)+' / '+KE(ob.env);const pt=$('#aopt');if(pt)pt.textContent=KE(pv);const p2=$('#aopt2');if(p2)p2.textContent=KE(pv);const p3=$('#aopt3');if(p3)p3.textContent=KE(+p3.dataset.sg+pv);const gh=$('#aogh');if(gh){const w=gh.querySelector('b');if(used>ob.env&&!w)gh.insertAdjacentHTML('beforeend','<b class="neg">Au-delà du budget, tu ne pourras pas tout gagner : les offres les moins chères passent d’abord.</b>');if(used<=ob.env&&w)w.remove()}};
+ const aoRefresh=()=>{const A=st&&st.ao;if(!A)return;const p=P(),t=st.teams.find(x=>x.id===p.team),kd=A.kind,D=aoDraft[kd+A.round]||{},ob=st.tobj[t.id],used=aoUsed(st,t,kd,D),pv=Object.entries(D).reduce((a,[i,m])=>a+(m!=null?m*aoSheet(st,kd,+i).v:0),0);const sg=aoSigned(st,t),e=$('#aoe');if(e)e.style.width=Math.max(0,Math.min(100,Math.round(100*(used-sg)/Math.max(1,ob.env))))+'%';const et=$('#aoet');if(et)et.textContent=KE(ob.env-used)+' libres';const pt=$('#aopt');if(pt)pt.textContent=KE(pv);const p2=$('#aopt2');if(p2)p2.textContent=KE(pv);const p3=$('#aopt3');if(p3)p3.textContent=KE(+p3.dataset.sg+pv);const gh=$('#aogh');if(gh){const w=gh.querySelector('b');if(used>ob.env&&!w)gh.insertAdjacentHTML('beforeend','<b class="neg">Si tu gagnais tout, tu dépasserais ton budget : tu ne gagneras qu’une partie de ces offres, les plus compétitives d’abord.</b>');if(used<=ob.env&&w)w.remove()}};
  document.addEventListener('change',e=>{const i=e.target.dataset&&e.target.dataset.aoon;if(i==null||!st||!st.ao)return;const A=st.ao,D=aoDraft[A.kind+A.round]=aoDraft[A.kind+A.round]||{};D[i]=e.target.checked?aoSheet(st,A.kind,+i).nm:null;if(!e.target.checked)delete D[i];lastKey='';view()});
- document.addEventListener('input',e=>{const i=e.target.dataset&&e.target.dataset.aom;if(i!=null&&st&&st.ao){const A=st.ao,S=aoSheet(st,A.kind,+i),m=Math.round(+e.target.value*100)/100,D=aoDraft[A.kind+A.round]=aoDraft[A.kind+A.round]||{};if(D[i]==null)return;D[i]=m;$('#aom'+i).textContent=m.toFixed(2).replace('.',',')+' €/MWh';const pr=S.price(m),bad=A.kind==='C'?pr>S.lim:pr<S.lim,q=$('#aop'+i);q.textContent=pr.toFixed(2).replace('.',',')+' €';q.className='sm'+(bad?' neg':'');$('#aoq'+i).textContent=KE(m*S.v);aoRefresh();return}});
+ document.addEventListener('input',e=>{const i=e.target.dataset&&e.target.dataset.aom;if(i!=null&&st&&st.ao){const A=st.ao,S=aoSheet(st,A.kind,+i),m=Math.round((e.target.dataset.px?S.mOf(+e.target.value):+e.target.value)*100)/100,D=aoDraft[A.kind+A.round]=aoDraft[A.kind+A.round]||{};if(D[i]==null)return;D[i]=m;const pr=S.price(m),bad=A.kind==='C'?pr>S.lim:pr<S.lim,q=$('#aop'+i);$('#aom'+i).textContent=(A.kind==='C'?EU(m):EU(pr))+'/MWh';q.textContent=A.kind==='C'?EU(pr):EU(m);q.className='sm'+(bad?' neg':'');$('#aoq'+i).textContent=KE(m*S.v);aoRefresh();return}});
  document.addEventListener('input',e=>{if(e.target.id==='jr'){draft=+e.target.value;const k=pk(st);const D=k&&decOf(k)[curR];if(D)$('#jv').textContent=optL(D,draft)}});
  document.addEventListener('toggle',e=>{if(e.target.id==='objD')showObj=e.target.open},true);
  playerConnect(room,m=>{if(!m)return;lastSeen=Date.now();
