@@ -839,7 +839,7 @@ const memb=(st,tid)=>{const m={};st.players.filter(p=>p.team===tid&&p.role).forE
 function prevChoice(st,k,t,role){/* défaut ; 2e fenêtre : choix de la 1re */const D=decOf(k)[role];if(k==='T1'){const x=st.dec.T0&&st.dec.T0[t.id]&&st.dec.T0[t.id][role];return x!=null?x:D.d}
  return D.d}
 function needs(st){const k=pk(st);if(!k)return[];return st.players.filter(p=>p.team&&p.role&&!p.bot&&st.teams.some(t=>t.id===p.team&&!t.style)).filter(p=>decOf(k)[p.role]).map(p=>[k,p.id])}
-const isDone=(st,k,p)=>!!(st.dec[k]&&st.dec[k][p.team]&&st.dec[k][p.team][p.role]!=null);
+const isDone=(st,k,p)=>{const D=st.dec[k]&&st.dec[k][p.team];if(!D)return false;const solo=!st.players.some(q=>q.id!==p.id&&q.team===p.team&&q.role);const rs=solo?['F','R','X','K'].filter(r=>decOf(k)[r]):[p.role];return rs.every(r=>D[r]!=null)};
 function teamView(st,t){const d=st.d||0,B=base(st,t,d),H=hedge(st,t,d,false),fl=FLEX[t.cards.flex];
  const open=Math.round((B.C-B.R)-(H.HF+H.ppa-H.HR));
  const cad=st.phase==='T'?dv(st,'T'+st.sub,t,'K',false).v:cadOf(st,t,d,false);
