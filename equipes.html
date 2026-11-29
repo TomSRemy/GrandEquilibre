@@ -7,6 +7,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 <script src="vendor/peerjs.min.js"></script>
+<script src="vendor/mqtt.min.js"></script>
 <script>if(typeof window.Peer!=='function')document.write('<script src="https://cdn.jsdelivr.net/npm/peerjs@1.5.4/dist/peerjs.min.js"><\/script>')</script>
 <script src="vendor/qrcode.min.js"></script>
 <script>if(typeof window.QRCode!=='function')document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"><\/script>')</script>
@@ -667,19 +668,32 @@ function objDone(st,t,k){const H=st.hist.filter(Boolean);if(!H.length)return fal
   case'K1':return per.every(o=>!o.exc);
   case'K2':return per.reduce((s,o)=>s+Math.abs(o.Bal)/Math.max(1,o.Ctrue),0)/per.length<=.05&&!H.some(h=>h.remit&&h.remit[t.id]&&h.remit[t.id].caught)}return false}
 
+/* ---------- relais MQTT (secours si la connexion directe PeerJS échoue) ---------- */
+const MQB=['wss://broker.emqx.io:8084/mqtt','wss://broker.hivemq.com:8884/mqtt'];
+let mq=null,mqRoom='',mqRole='',mqOn=null,mqLive=false;
+const mqT=(r,w)=>'pkge2/'+r.toLowerCase()+'/'+w;
+async function mqPack(o){const s=JSON.stringify(o);try{if(typeof CompressionStream==='function'){const b=await new Response(new Blob([s]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();const u=new Uint8Array(b.byteLength+1);u[0]=1;u.set(new Uint8Array(b),1);return u}}catch(e){}const t=new TextEncoder().encode(s),u=new Uint8Array(t.length+1);u[0]=0;u.set(t,1);return u}
+async function mqUnpack(buf){const u=new Uint8Array(buf);const body=u.slice(1);if(u[0]===1){const t=await new Response(new Blob([body]).stream().pipeThrough(new DecompressionStream('gzip'))).text();return JSON.parse(t)}return JSON.parse(new TextDecoder().decode(body))}
+function mqStart(room,role,onIn,bi){if(typeof window.mqtt!=='object'||!window.mqtt.connect)return;mqRoom=room;mqRole=role;mqOn=onIn;bi=bi||0;
+ try{const cl=mqtt.connect(MQB[bi%MQB.length],{clientId:'ge'+Math.random().toString(36).slice(2,10),clean:true,reconnectPeriod:4000,connectTimeout:8000,keepalive:30});mq=cl;let ok=false;
+  cl.on('connect',()=>{ok=true;mqLive=true;cl.subscribe(mqT(room,role==='host'?'p':'h'));if(role!=='host'){mqSend({type:'hello'});if(!(hostConn&&hostConn.open))queue.splice(0).forEach(m=>mqSend(m))}});
+  cl.on('message',async(tp,buf)=>{try{const m=await mqUnpack(buf);onIn(m)}catch(e){}});
+  cl.on('close',()=>{mqLive=false});
+  setTimeout(()=>{if(!ok&&mq===cl){try{cl.end(true)}catch(e){}mqStart(room,role,onIn,bi+1)}},9000)}catch(e){}}
+async function mqSend(m){if(!mq||!mqLive)return;try{mq.publish(mqT(mqRoom,mqRole==='host'?'h':'p'),await mqPack(m),{qos:0})}catch(e){}}
 /* ---------- transport ---------- */
 let peer=null,conns=[],hostConn=null,bc=null,queue=[],handler=()=>{},linkFn=null,hostRetry=0;
 const hostId=r=>'powerklock-grand-equilibre-'+r.toLowerCase();
 function setSt(cls,txt){const s=$('#st');s.className='st '+cls;s.innerHTML='<i></i>'+esc(txt)}
 function openBC(room){try{bc=new BroadcastChannel('ge-'+room);bc.onmessage=e=>handler(e.data)}catch(e){}}
-function hostConnect(room,onMsg){handler=onMsg;if(!bc)openBC(room);setSt('loc','Mode local');
+function hostConnect(room,onMsg){handler=onMsg;if(!bc)openBC(room);setSt('loc','Mode local');if(!mq)mqStart(room,'host',x=>onMsg(x,null));
  if(typeof window.Peer!=='function'){const b=$('#netw');if(b)b.hidden=false;return}
  try{peer=new Peer(hostId(room));peer.on('open',()=>{hostRetry=0;setSt('ok','En ligne · salle '+room)});
   peer.on('connection',c=>{c.on('open',()=>{conns.push(c);onMsg({type:'hello'})});c.on('data',x=>onMsg(x,c));c.on('close',()=>{conns=conns.filter(y=>y!==c)});c.on('error',()=>{})});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
   peer.on('error',e=>{if(e.type==='unavailable-id'){hostRetry++;setSt('','Reconnexion de la salle… ('+hostRetry+')');try{peer.destroy()}catch(x){}setTimeout(()=>hostConnect(room,onMsg),hostRetry<20?3000:10000)}else if(e.type!=='peer-unavailable')setSt('loc','Mode local (réseau indisponible) · nouvel essai');})}catch(e){}}
-function hsend(m){conns.forEach(c=>{try{if(c.open)c.send(m)}catch(e){}});if(bc)bc.postMessage(m)}
-function playerConnect(room,onMsg0){let lastRx=Date.now(),lastTry=0,pc=null,tmr=null;const onMsg=x=>{lastRx=Date.now();onMsg0(x)};handler=onMsg;openBC(room);
+function hsend(m){mqSend(m);conns.forEach(c=>{try{if(c.open)c.send(m)}catch(e){}});if(bc)bc.postMessage(m)}
+function playerConnect(room,onMsg0){let lastRx=Date.now(),lastTry=0,pc=null,tmr=null;const onMsg=x=>{lastRx=Date.now();onMsg0(x)};handler=onMsg;openBC(room);mqStart(room,'player',x=>{onMsg(x);if(!(hostConn&&hostConn.open))setSt('ok','En ligne (relais) · salle '+room)});
  if(typeof window.Peer!=='function'){setSt('loc','Mode local');return}
  const mk=()=>{try{const pp=new Peer();peer=pp;pp.on('open',()=>{lastTry=0;linkFn()});peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
   peer.on('error',e=>{if(peer!==pp)return;if(e.type==='peer-unavailable'){setSt('','Salle introuvable, nouvel essai…');setTimeout(()=>linkFn(),3000)}else{setSt('','Connexion… ('+e.type+')');if(['network','server-error','socket-error','socket-closed'].includes(e.type))setTimeout(()=>{try{peer.destroy()}catch(x){}mk()},3000)}})}catch(e){}};
@@ -688,7 +702,7 @@ function playerConnect(room,onMsg0){let lastRx=Date.now(),lastTry=0,pc=null,tmr=
   const c=peer.connect(hostId(room),{reliable:true});pc=c;c.on('open',()=>{hostConn=c;setSt('ok','En ligne · salle '+room);queue.splice(0).forEach(m=>c.send(m));c.send({type:'hello'})});c.on('data',x=>onMsg(x));
   c.on('close',()=>{if(hostConn===c)hostConn=null;setSt('','Reconnexion…');setTimeout(()=>linkFn(),2000)});c.on('error',()=>{})};
  mk();document.addEventListener('visibilitychange',()=>{if(!document.hidden&&linkFn&&Date.now()-lastRx>4000)linkFn(true)})}
-function psend(m){if(hostConn&&hostConn.open){try{hostConn.send(m)}catch(e){}}else if(typeof window.Peer==='function'&&m.type!=='hello'&&m.type!=='ping'){queue.push(m);if(queue.length>20)queue.shift()}if(bc)bc.postMessage(m)}
+function psend(m){if(hostConn&&hostConn.open){try{hostConn.send(m)}catch(e){}}else if(mqLive){mqSend(m)}else if(typeof window.Peer==='function'&&m.type!=='hello'&&m.type!=='ping'){queue.push(m);if(queue.length>20)queue.shift()}if(bc)bc.postMessage(m)}
 let wl=null;async function wake(){try{if('wakeLock' in navigator&&!wl){wl=await navigator.wakeLock.request('screen');wl.addEventListener('release',()=>{wl=null})}}catch(e){}}
 document.addEventListener('click',wake,{once:false});document.addEventListener('visibilitychange',()=>{if(!document.hidden)wake()});
 const buzz=p=>{try{navigator.vibrate&&navigator.vibrate(p)}catch(e){}};
@@ -870,7 +884,7 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
   <div class="row"><button class="btn sm" id="reset" type="button" style="border-color:var(--neg);color:var(--neg)">Nouvelle salle (efface tout)</button></div>`;el.innerHTML=h}
  function render(){stage();side();gmView()}
  /* équipes */
- function formTeams(){const ps=st.players.filter(p=>!st.ban.includes(p.id)).sort(()=>Math.random()-.5),n=ps.length,h=Math.max(1,Math.ceil(n/4));
+ function formTeams(){const ps=st.players.filter(p=>!st.ban.includes(p.id)).sort(()=>Math.random()-.5),n=ps.length,h=n<=3?Math.max(1,n):Math.ceil(n/4);
   st.teams=Array.from({length:h},(_,i)=>({id:'t'+(i+1),name:TEAMN[i],style:null}));ps.forEach((p,i)=>{p.team='t'+(i%h+1)})}
  function setupYear(){const f=fmtOf(st);st.teams=st.teams.filter(t=>!t.style&&st.players.some(p=>p.team===t.id));
   st.teams.forEach((t,i)=>{const nid='t'+(i+1);if(t.id!==nid){st.players.forEach(p=>{if(p.team===t.id)p.team=nid+'_'});t.id=nid+'_'}});st.teams.forEach(t=>{const nid=t.id.replace('_','');st.players.forEach(p=>{if(p.team===t.id)p.team=nid});t.id=nid});
