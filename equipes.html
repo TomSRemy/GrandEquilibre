@@ -294,6 +294,12 @@ body{background:transparent!important}html{background:#183049}
 .tchoice{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
 .tc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--c);background:var(--pan2);color:var(--ink);font:inherit;cursor:pointer}
 .tcr{font-weight:800;color:var(--c);font-size:13px}.tcq{font-size:14px;color:var(--tx2)}.tca{font:700 16px "JetBrains Mono",monospace}
+.lcurve{width:100%;height:auto;display:block}
+.livebox{text-align:center;padding:12px;border-radius:14px;background:var(--pan2)}
+.livebox b{display:block;font:800 40px "JetBrains Mono",monospace;color:var(--acc)}
+.fxl{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:13.5px;margin-top:6px}
+.fxl i{height:10px;border-radius:6px;background:#ffffff1a;overflow:hidden}.fxl em{display:block;height:100%;background:var(--acc)}
+.fxl b{font:700 13px "JetBrains Mono",monospace}
 .plain{margin:6px 0 8px;padding:10px 12px;border-radius:10px;background:#fff3c4;color:#2b2410;font-size:15.5px;line-height:1.4}
 .ac .back{background:url(cartes/dos.jpg) center/cover,#17243b}
 
@@ -538,6 +544,7 @@ const pick=(st,ph,t,role)=>{const g=k=>st.dec[k]&&st.dec[k][t.id]&&st.dec[k][t.i
  if(ph==='T1')return g('T0');return null};
 /* couvertures : terme (1 ou 2 fenêtres au Calendaire) + mois */
 function hedge(st,t,d,auto){const B=base(st,t,d),f=FMT[st.fmt],cp=st.calT[t.id];let F=0,R=0,X=0,pF=0,pR=0,pX=0;
+ const LV=st.fixL&&st.fixL[t.id];if(LV){const sm=(r)=>(LV[r]||[]).reduce((q,x)=>q+x.pct,0),sp=(r)=>(LV[r]||[]).reduce((q,x)=>q+x.pct*x.px,0);F=sm('F');R=sm('R');X=sm('X');pF=sp('F');pR=sp('R');pX=sp('X')}else
  for(let w=0;w<f.win;w++){const tF=dv(st,'T'+w,t,'F',auto).v,tR=dv(st,'T'+w,t,'R',auto).v,tX=dv(st,'T'+w,t,'X',auto).v;
   const dF=tF-F,dR=tR-R,dX=tX-X;pF+=dF*cp.F[w];pR+=dR*cp.R[w];pX+=dX*cp.X[w];F=tF;R=tR;X=tX}
  let mF=0,mR=0,mX=0;const Pm=st.mois?st.mois[d]:0;
@@ -757,6 +764,17 @@ function drawMO(svg,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
  svg.innerHTML=s}
 function legend(blocks,tl){const ts=[...new Set(blocks.map(b=>b.t))];return`<div class="legend">${ts.map(t=>`<span><i style="background:${TC[t]}"></i>${TN[t]}</span>`).join('')}${tl?tl.map(([nm,c])=>`<span><i style="background:none;outline:3px solid ${c}"></i>${esc(nm)}</span>`).join(''):'<span><i style="background:none;outline:2px solid #e9eef6"></i>Joueurs</span>'}<span><i style="background:none;outline:2px dashed #ffd23f"></i>Fixe le prix</span></div>`}
 
+const FIXMAX={F:150,R:100,X:100},FIXN={F:'Achat pour tes clients',R:'Vente de ta production',X:'Vente de ta centrale (blocs de pointe)'};
+const fixSum=(L,r)=>(L&&L[r]||[]).reduce((a,x)=>a+x.pct,0);
+const fixAvg=(L,r)=>{const a=(L&&L[r]||[]);const s=a.reduce((q,x)=>q+x.pct,0);return s?a.reduce((q,x)=>q+x.pct*x.px,0)/s:0};
+const teamPx=(st,t,r,px)=>Math.round(st.calT[t.id][r][0]*px/st.cal[0]);
+function curveSVG(st,w,h,teams){const P=(st.live&&st.live.path)||[];if(P.length<2)return`<svg viewBox="0 0 ${w} ${h}" class="lcurve"></svg>`;
+ const n=Math.max(P.length,40),lo=Math.min(...P)*0.97,hi=Math.max(...P)*1.03,X=i=>8+i*(w-16)/(n-1),Y=v=>h-18-(v-lo)/(hi-lo||1)*(h-30);
+ const d=P.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('');
+ let dots='';if(teams)(st.live.fx||[]).forEach(f=>{const c=TCOL[f.t]||'#fff';dots+=`<circle cx="${X(f.i).toFixed(1)}" cy="${Y(f.px0).toFixed(1)}" r="${f.r==='F'?7:5}" fill="${c}" stroke="#0a1120" stroke-width="2"/>`});
+ const last=P[P.length-1];
+ return`<svg viewBox="0 0 ${w} ${h}" class="lcurve"><path d="${d}" fill="none" stroke="#ffd23f" stroke-width="3" stroke-linejoin="round"/>${dots}<circle cx="${X(P.length-1)}" cy="${Y(last)}" r="6" fill="#ffd23f"><animate attributeName="r" values="5;9;5" dur="1s" repeatCount="indefinite"/></circle><text x="${w-8}" y="14" text-anchor="end" style="fill:#e9eef6;stroke:none;font-size:13px">${lo.toFixed(0)}–${hi.toFixed(0)} €/MWh</text></svg>`}
+const TCOL={};
 const STEP={AO:'Étape 1 · Les clients choisissent leur fournisseur. Fixe ton prix : le moins cher gagne les plus gros clients.',
 T:'Étape 2 · On achète et vend à l’avance, à prix fixé, pour se protéger des surprises.',
 CAP:'Étape 3 · On promet à RTE d’être là les jours de grand froid.',
@@ -879,6 +897,7 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
    <h3>Lots de parcs · le prix le plus haut gagne</h3><div class="cols">${pp.map((c,i)=>`<div class="tbox"><b>Lot ${i+1} · ${N(mwP(c))} MW installés</b><p class="hint">${c.map(j=>esc(PROD[j].n)).join(' + ')}</p></div>`).join('')}</div>${ready()}${say('AO')}`;return}
   if(st.phase==='teams'){el.innerHTML=banner+`<h2>Vos périmètres d’équilibre</h2>${aoRes()}<p class="mut">Les lots sont attribués. Les objectifs personnels sont secrets : ils sont sur vos portables. Écrans d’équipe : ${st.teams.filter(t=>!t.style).map(t=>`${esc(t.name)} → <span class="mono">?r=${st.room}&t=${t.id.slice(1)}</span>`).join(' · ')}</p><div class="cols">${st.teams.map(t=>{const m=memb(st,t.id);return`<div class="tbox"><b>${esc(t.name)}</b>${t.style?` <span class="mut">robot, stratégie ${STYLE[t.style].d}</span>`:''}<div class="chips">${['F','R','X','K'].map(r=>m[r]?`<span class="chip"><span class="tag" style="background:${RCOL[r]}">${RIMG(r)}</span>${esc(m[r].name)}</span>`:'').join('')}</div>${teamCards(t,1)}</div>`}).join('')}</div>
    <div class="say">Chaque fournisseur a vendu à ses clients à prix fixe toute l’année, au Calendaire de son profil plus 20 € : ${st.teams.filter(t=>!t.style).map(t=>`${esc(t.name)} <b>${E(st.tarifT[t.id])}</b>`).join(', ')}. Le jeu se déroule sur ${st.days.length} journées : ${st.days.map(k=>esc(DAYS[k].date)).join(', ')}.</div>`;return}
+  if(st.phase==='T'&&st.live){humans(st).forEach((t,i)=>{TCOL[t.id]=['#ff8fb1','#a7d36b','#5ab4ff','#ffd23f','#c39bff','#2ec4b6'][i%6]});const w=st.sub,n=fmtOf(st).win,P=st.live.path;el.innerHTML=banner+`<h2>Marché à terme en direct${n>1?` · fenêtre ${w+1}/${n}`:''}</h2><div style="display:flex;justify-content:space-between;align-items:end;gap:12px;flex-wrap:wrap"><p class="mut" style="margin:0;font-size:18px">Le prix bouge chaque seconde. Chaque équipe fixe quand elle veut, par tranches, depuis son portable.</p><div style="text-align:right"><div class="st">Calendaire, maintenant</div><div class="big y" id="lpx">${E(Math.round(P[P.length-1]))}</div></div></div><div id="lcv" class="fig">${curveSVG(st,900,300,true)}</div><div class="cols">${humans(st).map(t=>{const L=st.fixL[t.id];return`<div class="tbox" style="border-left:5px solid ${TCOL[t.id]}"><b>${TICON(st,t)}${esc(t.name)}</b>${['F','R','X'].map(r=>`<div class="fxl"><span>${FIXN[r]}</span><i><em style="width:${Math.round(100*fixSum(L,r)/FIXMAX[r])}%"></em></i><b>${fixSum(L,r)} %${fixSum(L,r)?` · ${E(Math.round(fixAvg(L,r)))}`:''}</b></div>`).join('')}</div>`}).join('')}</div>${ready()}`;return}
   if(st.phase==='T'){const w=st.sub,n=fmtOf(st).win;el.innerHTML=banner+`<h2>Couverture à terme · fenêtre ${w+1}/${n}</h2><div class="stats"><div><small>Calendaire (toute l’année)</small><b class="y">${E(st.cal[w])}</b></div><div style="grid-column:span 3"><small>Actualité</small><b style="font-size:17px;font-family:Inter;white-space:normal">${w===0?'Marché calme : le gaz est stable, les réacteurs tournent.':st.calDir>0?'Tensions sur le gaz pour l’hiver : le Calendaire remonte.':'Hiver annoncé doux, stocks de gaz pleins : le Calendaire recule.'}</b></div></div><p class="hint">Le Calendaire base vaut ${E(st.cal[w])}. Chaque équipe paie ou vend au prix de son profil : un parc solaire vend moins cher que la moyenne, des clients chauffés à l’électricité coûtent plus cher.</p>${ready()}${say('T')}`;return}
   if(st.phase==='CAP'){el.innerHTML=banner+`<h2>Mécanisme de capacité</h2><div class="stats"><div><small>Prix de l’enchère RTE</small><b>80 à 160 €/MW</b></div><div><small>Révélé</small><b>au jour de pointe</b></div><div><small>Pénalité si absent</small><b>× 5</b></div></div>${ready()}${say('CAP')}`;return}
   if(st.phase==='HALF'){el.innerHTML=banner+`<h2>Fin de la séance 1</h2><p class="mut">Sauvegardez la partie : la séance 2 reprendra à la journée ${st.d+2}.</p>${rank(false)}<div class="row" style="max-width:420px"><button class="btn main" id="save2" type="button">Sauvegarder la partie</button></div>`;return}
@@ -962,10 +981,18 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
   st.hist[d]={rv,P:res.P,pE:res.pE,pB:res.pB,pS:res.pS,sys:res.sys,short:res.short,marg:res.clr.marg,rprice:res.clr.rc.price,per,tal,pts,why,remit:rm,labs};
   if(res.short){snd('siren');const b=$('#bo');$('#boTxt').textContent=N(res.short)+' MW coupés';b.classList.remove('on');void b.offsetWidth;b.classList.add('on');setTimeout(()=>b.classList.remove('on'),3300)}else snd('gong')}
  function play(){clearInterval(timer);reveal=0;snd('drum');const n=st.clr.order.length;timer=setInterval(()=>{reveal++;stage();side();if(reveal>=n){clearInterval(timer);snd('gong');st.rev=1;save()}},Math.max(150,Math.min(400,5000/n)))}
+
+ function liveInit(){st.fixL={};humans(st).forEach(t=>{st.fixL[t.id]={F:[],R:[],X:[]}});st.live={path:[st.cal[0]],fx:[]};
+  /* les choix F/R/X de la phase T sont remplacés par la fixation en direct */
+  for(let w=0;w<fmtOf(st).win;w++){const k='T'+w;st.dec[k]=st.dec[k]||{};humans(st).forEach(t=>{st.dec[k][t.id]=st.dec[k][t.id]||{};['F','R','X'].forEach(r=>{st.dec[k][t.id][r]=0})})}}
+ setInterval(()=>{if(!st||st.phase!=='T'||!st.live)return;const P=st.live.path,last=P[P.length-1],tg=st.cal[st.sub]||st.cal[0];
+  const nx=Math.max(5,last+(tg-last)*0.06+last*0.012*(Math.random()*2-1)*1.7);P.push(Math.round(nx*10)/10);if(P.length>400)P.splice(0,P.length-400);
+  hsend({type:'tick',px:P[P.length-1],n:P.length});const el=$('#lcv');if(el){el.innerHTML=curveSVG(st,900,300,true);const b=$('#lpx');if(b)b.textContent=E(Math.round(P[P.length-1]))}
+  if(P.length%10===0)save()},1000);
  function advance(){if(Date.now()-lastAdv<700)return;lastAdv=Date.now();const f=fmtOf(st);
   switch(st.phase){case'lobby':if(!st.teams.length){formTeams();break}setupYear();break;
    case'AO':tender(st);freeze(st);st.phase='teams';snd('flip');break;
-   case'teams':st.phase='T';st.sub=0;snd('flip');break;
+   case'teams':st.phase='T';st.sub=0;liveInit();snd('flip');break;
    case'T':if(st.sub<f.win-1)st.sub++;else if(f.cap)st.phase='CAP';else startDay(0);break;
    case'CAP':startDay(0);break;case'M':st.phase='EV';break;
    case'EV':st.phase=UL(st,st.d).res?'R':'D';break;case'R':st.phase='D';break;
@@ -991,6 +1018,7 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
    if(st.players.length>=24){hsend({type:'full',id:m.id});return}st.players.push({id:m.id,tok:m.tok,name:uniq(nm),team:null,role:null,obj:null,seen:Date.now()});save();render();return}
   if(!p||p.tok!==m.tok)return;p.seen=Date.now();const an=+m.n;if(an>0&&an!==st.ack[p.id]){st.ack[p.id]=an;ackDirty=true}
   if(m.type==='ping')return;
+  if(m.type==='fix'){if(st.phase!=='T'||!st.live||!st.fixL)return;const t=st.teams.find(x=>x.id===p.team);if(!t||t.style||!st.fixL[t.id])return;const r=m.r;if(!FIXMAX[r])return;if(st.players.some(q=>q.id!==p.id&&q.team===p.team&&q.role===r))return;const L=st.fixL[t.id],left=FIXMAX[r]-fixSum(L,r);const pct=Math.min(left,Math.max(0,+m.pct||0));if(pct<=0)return;const P=st.live.path,px0=P[P.length-1];L[r].push({pct,px:teamPx(st,t,r,px0)});st.live.fx.push({t:t.id,r,i:P.length-1,px0,pct});snd('cash');evt(`<b>${esc(t.name)}</b> fixe ${pct} % (${FIXN[r].toLowerCase()}) à <b>${E(teamPx(st,t,r,px0))}</b>`);save();render();return}
   if(m.type==='tname'){const t=st.teams.find(x=>x.id===p.team);const n=String(m.name||'').replace(/[<>]/g,'').trim().slice(0,22);if(t&&!t.style&&n&&['lobby','AO','teams'].includes(st.phase)&&!st.teams.some(x=>x!==t&&x.name.toLowerCase()===n.toLowerCase())){t.name=n;evt(`L’équipe s’appelle <b>${esc(n)}</b>`);save();render()}return}
   if(m.type==='dec'){const k=pk(st);if(!k||m.k!==k||!p.team||!p.role)return;const t=st.teams.find(x=>x.id===p.team);if(!t||t.style)return;const ro=(m.r&&ROLES[m.r]&&!st.players.some(q=>q.id!==p.id&&q.team===p.team&&q.role===m.r))?m.r:p.role;const D=decOf(k)[ro];if(!D)return;const i=Math.round(+m.i);if(!(i>=0&&i<D.o.length))return;
    st.dec[k]=st.dec[k]||{};st.dec[k][t.id]=st.dec[k][t.id]||{};st.dec[k][t.id][ro]=i;save();render()}}
@@ -1061,7 +1089,7 @@ function phone(room){
  const KEY='geq-me-'+room,ss=store('sessionStorage'),ok=x=>x&&x.id&&/^p[a-z0-9]{8,12}$/.test(x.id),fresh=()=>({id:'p'+Math.random().toString(36).slice(2,12).padEnd(10,'0'),tok:Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2),name:''});
  let me=ss.get(KEY);if(!ok(me)){const l=ls.get(KEY);me=ok(l)&&!(Date.now()-(ls.get('geq-lock-'+l.id)||0)<5000)?l:fresh()}
  const keep=()=>{ss.set(KEY,me);const l=ls.get(KEY);if(!ok(l)||l.id===me.id||Date.now()-(ls.get('geq-lock-'+l.id)||0)>5000)ls.set(KEY,me);ls.set('geq-lock-'+me.id,Date.now())};keep();setInterval(keep,2000);
- let curR=null,st=null,draft=null,soloRole=null,lastKey='',lastSeen=Date.now(),pend=null,tab='me',showObj=false,out=null,t0=Date.now();
+ let trSel=25,lpx=null,curR=null,st=null,draft=null,soloRole=null,lastKey='',lastSeen=Date.now(),pend=null,tab='me',showObj=false,out=null,t0=Date.now();
  const act=m=>{const n=Date.now(),full={...m,n,id:me.id,tok:me.tok};psend(full);pend={m:full,n,t:n,k:st&&pk(st)}};
  $('#app').innerHTML=`<div class="phone" id="ph"></div><div id="live" class="sr" aria-live="polite"></div>`;
  const P=()=>st&&st.players.find(p=>p.id===me.id);
@@ -1079,7 +1107,9 @@ function phone(room){
   if(tab==='team'){el.innerHTML=`<div class="card">${tabs}${hd}${dashHTML(st,t,true)}</div>`;return}
   const v=st.view[t.id],k=pk(st);let body='';
   const obj=OBJ[pR].find(o=>o.k===p.obj),objB=obj?`<details ${showObj?'open':''} id="objD"><summary>Mon objectif secret</summary><p class="hint">${esc(obj.n)} Garde-le pour toi : il sera révélé au bilan annuel.</p></details>`:'';
-  if(k&&decOf(k)[pR]){const D=decOf(k)[pR],cur=st.dec[k]&&st.dec[k][t.id]&&st.dec[k][t.id][pR],sel=draft!=null?draft:cur!=null?cur:prevChoice(st,k,t,pR),el2=Math.round((Date.now()-(st.t0||Date.now()))/1000);
+  if(k&&k[0]==='T'&&st.fixL&&st.fixL[t.id]&&FIXMAX[pR]){const L=st.fixL[t.id],done=fixSum(L,pR),left=FIXMAX[pR]-done,PP=st.live.path,px=lpx!=null?lpx:PP[PP.length-1];
+   body=`<div class="stepb">Marché à terme en direct · ${FIXN[pR]}.<br><small>Le prix bouge chaque seconde. Choisis une tranche, puis appuie sur FIXER quand le prix te plaît. ${pR==='F'?'Tu achètes : plus c’est bas, mieux c’est.':'Tu vends : plus c’est haut, mieux c’est.'}</small></div><div class="livebox"><small>Ton prix maintenant</small><b id="lp">${E(teamPx(st,t,pR,px))}</b><div id="lsv">${curveSVG(st,360,120,false)}</div></div><div class="seg" style="margin:10px 0">${[10,25,50].map(x=>`<button type="button" data-tr="${x}" aria-pressed="${trSel===x}">${x} %</button>`).join('')}<button type="button" data-tr="${left}" aria-pressed="${trSel===left}">Tout (${left} %)</button></div><div class="row"><button class="btn main big2" id="fxb" type="button" ${left<=0?'disabled':''}>FIXER ${Math.min(trSel,left)} %</button></div><div class="fxl"><span>Déjà fixé</span><i><em style="width:${Math.round(100*done/FIXMAX[pR])}%"></em></i><b>${done} % / ${FIXMAX[pR]} %${done?` · moyenne ${E(Math.round(fixAvg(L,pR)))}`:''}</b></div><p class="hint">${pR==='F'?'Au-delà de 100 %, tu achètes plus que ce que consomment tes clients : tu paries que le prix va monter.':'Tu ne peux pas vendre plus que ta production prévue.'}</p>`}
+  else if(k&&decOf(k)[pR]){const D=decOf(k)[pR],cur=st.dec[k]&&st.dec[k][t.id]&&st.dec[k][t.id][pR],sel=draft!=null?draft:cur!=null?cur:prevChoice(st,k,t,pR),el2=Math.round((Date.now()-(st.t0||Date.now()))/1000);
    body=`${STEP[k[0]==="T"?"T":k==="CAP"?"CAP":k==="AO"?"AO":k[0]]?`<div class="stepb">${STEP[k[0]==="T"?"T":k==="CAP"?"CAP":k==="AO"?"AO":k[0]]}<br><small>1. Lis la question · 2. Choisis · 3. Valider. Tu peux changer d’avis tant que l’animateur n’a pas avancé.</small></div>`:""}${gaugeHTML(st,t,v)}<p class="q">${esc(D.q)}</p>${PLAIN[D.q]?`<p class="plain">💡 ${esc(PLAIN[D.q])}</p>`:''}${PLAIN[D.q]?`<details class="hint"><summary>Plus de détails</summary>${ctx(st,t,pR,k)}</details>`:`<p class="hint">${ctx(st,t,pR,k)}</p>`}${D.o.length>=8?`<div class="jauge"><b id="jv">${esc(optL(D,sel))}</b><input type="range" id="jr" min="0" max="${D.o.length-1}" step="1" value="${sel}"><div class="jl"><span>${esc(optL(D,0))}</span><span>défaut : ${esc(optL(D,D.d))}</span><span>${esc(optL(D,D.o.length-1))}</span></div></div>`:`<div class="opts${D.grid?' grid':''}">${D.o.map((o,i)=>`<button type="button" data-op="${i}" aria-pressed="${sel===i}">${esc(optL(D,i))}${i===D.d?'<small>défaut</small>':''}</button>`).join('')}</div>`}
    <div class="row"><button class="btn main big2" id="val" type="button">${cur!=null?'Modifier':'Valider'}</button></div>${cur!=null?`<div class="okb">Envoyé : ${esc(optL(D,cur))} ✓</div>`:''}<p class="hint" id="soft">Prends le temps d’en parler avec ton équipe. L’animateur avance quand tout le monde est prêt.</p>`}
   else body=infoPhase(st,t,p,v);
@@ -1113,11 +1143,14 @@ function phone(room){
   else if(b.dataset.tab){tab=b.dataset.tab;lastKey='';view()}
   else if(b.dataset.solo){soloRole=b.dataset.solo;draft=null;tab='me';lastKey='';view();scrollTo(0,0)}
   else if(b.dataset.op!==undefined){draft=+b.dataset.op;view()}
+  else if(b.dataset.tr!==undefined){trSel=+b.dataset.tr;lastKey='';view()}
+  else if(b.id==='fxb'){const p=P();if(!p)return;const t=st.teams.find(x=>x.id===p.team);const left=FIXMAX[curR]-fixSum(st.fixL[t.id],curR);act({type:'fix',r:curR,pct:Math.min(trSel,left)});buzz([30,40,30]);b.disabled=true;b.textContent='Fixé !'}
   else if(b.id==='val'){const p=P(),k=pk(st);if(!p||!k)return;const t=st.teams.find(x=>x.id===p.team),i=draft!=null?draft:prevChoice(st,k,t,curR||p.role);act({type:'dec',k,i,r:(soloRole||P().role)!==curR||soloRole?curR:undefined});draft=null;buzz(30)}});
  document.addEventListener('input',e=>{if(e.target.id==='jr'){draft=+e.target.value;const k=pk(st);const D=k&&decOf(k)[curR];if(D)$('#jv').textContent=optL(D,draft)}});
  document.addEventListener('toggle',e=>{if(e.target.id==='objD')showObj=e.target.open},true);
  playerConnect(room,m=>{if(!m)return;lastSeen=Date.now();
   if((m.type==='full'||m.type==='out')&&m.id===me.id){out=m.type;view();return}
+  if(m.type==='tick'){lpx=m.px;if(st&&st.live){const PP=st.live.path;if(PP[PP.length-1]!==m.px){PP.push(m.px);if(PP.length>400)PP.shift()}const p=P(),t=p&&st.teams.find(x=>x.id===p.team);const e=$('#lp');if(e&&t&&FIXMAX[curR])e.textContent=E(teamPx(st,t,curR,m.px));const s2=$('#lsv');if(s2)s2.innerHTML=curveSVG(st,360,120,false)}return}
   if(m.type==='hb'){if(st&&m.ver!==st.ver)psend({type:'hello'});return}
   if(m.type!=='state'||!m.st)return;const prev=st;st=m.st;if(!me.name)return;
   if(!st.players.some(p=>p.id===me.id))psend({type:'join',name:me.name,id:me.id,tok:me.tok});
