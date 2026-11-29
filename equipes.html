@@ -320,6 +320,10 @@ body{background:transparent!important}html{background:#183049}
 .aosl input{width:100%;height:40px;accent-color:var(--acc)}
 .aov{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;gap:8px;padding:2px 0}.aov span{color:var(--tx2,#B8C9D9)}.aov b{font:700 18px "JetBrains Mono",monospace;color:var(--acc);white-space:nowrap}.aov b.sm{font-size:14px;color:#fff}.aov b.sm.neg{color:var(--neg)}
 .aoobj{display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:#151c24;border-left:3px solid var(--acc);margin:6px 0}
+.ob{font-size:16px;line-height:1.55;text-align:left}.ob h2{font-size:26px;margin:2px 0 6px}.ob h3{font-size:17px;margin:18px 0 6px;color:var(--acc)}.ob p{margin:6px 0}.ob ul,.ob ol{margin:6px 0;padding-left:20px}.ob li{margin:4px 0}
+.obk{font-size:13px;color:var(--tx2,#B8C9D9);margin:0!important}.obg{font-weight:700;padding:10px 12px;background:#151c24;border-left:3px solid var(--acc)}
+.obx{padding:10px 12px;background:#151c24;font-size:15px}.obn{display:grid;gap:8px;margin:8px 0}.obn div{padding:8px 10px;background:#151c24}.obn b{display:block}.obn span{color:var(--tx2,#B8C9D9);font-size:14.5px}
+.lnk{background:none;border:0;color:var(--acc);font:inherit;text-decoration:underline;cursor:pointer;padding:0}
 .aopl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;background:#1e2d3d;border:1px solid #1e2d3d;margin:8px 0}
 .aopl div,.aoplh div{background:#0f1419;padding:8px 10px;display:flex;flex-direction:column;gap:1px}
 .aopl span,.aoplh span{font-size:12px;color:var(--tx2,#B8C9D9)}.aopl b,.aoplh b{font:700 17px "JetBrains Mono",monospace;white-space:nowrap}.aopl small,.aoplh small{font-size:11.5px;color:#7A93AB}
@@ -727,7 +731,11 @@ CONS.push(
  {k:'aut',n:'Usine automobile',mw:340,ty:'ind',d:'Trois équipes, sept jours sur sept.'},
  {k:'hot',n:'Chaîne d’hôtels',mw:220,ty:'ter',d:'Chauffage et cuisines.'},
  {k:'dc',n:'Data center',mw:260,ty:'ind',d:'Consommation plate, jour et nuit.'},
- {k:'bri',n:'Magasins de bricolage',mw:160,ty:'ter',d:'Ouverts en journée.'});
+ {k:'bri',n:'Magasins de bricolage',mw:160,ty:'ter',d:'Ouverts en journée.'},
+ {k:'gym',n:'Salles de sport',mw:150,ty:'ter',d:'Ouvertes tôt le matin et le soir.'},
+ {k:'col2',n:'Lycées de la région',mw:240,ty:'col',d:'Fermés l’été et le week-end.'},
+ {k:'chi',n:'Usine chimique',mw:360,ty:'ind',d:'Process continu, très gros consommateur.'},
+ {k:'res2',n:'Quartier de maisons neuves',mw:200,ty:'res',d:'Pompes à chaleur, bien isolé.'});
 PROD.push(
  {k:'won',id:'won2',n:'Éolien des plateaux',w:400,ty:'win',d:'Produit selon le vent.'},
  {k:'sol',id:'sol2',n:'Toitures solaires',s:300,ty:'sol',d:'Produit le jour, rien le soir.'},
@@ -736,7 +744,11 @@ PROD.push(
  {k:'won',id:'won3',n:'Éolien de crête',w:450,ty:'win',d:'Produit selon le vent.'},
  {k:'sol',id:'sol3',n:'Solaire avec trackers',s:400,ty:'sol',d:'Suit le soleil du matin au soir.'},
  {k:'hyd',id:'hyd3',n:'Hydro de montagne',h:180,ty:'hyd',d:'Fonte des neiges au printemps.'},
- {k:'won',id:'won4',n:'Éolien côtier',w:300,ty:'win',d:'Produit selon le vent.'});
+ {k:'won',id:'won4',n:'Éolien côtier',w:300,ty:'win',d:'Produit selon le vent.'},
+ {k:'sol',id:'sol4',n:'Ombrières de parking',s:250,ty:'sol',d:'Produit le jour.'},
+ {k:'won',id:'won5',n:'Éolien de plaine',w:380,ty:'win',d:'Produit selon le vent.'},
+ {k:'hyd',id:'hyd4',n:'Barrage de vallée',h:200,ty:'hyd',d:'Petit réservoir.'},
+ {k:'wof',id:'wof3',n:'Éolien en mer flottant',w:300,ty:'win',d:'Vent du large très régulier.'});
 const NOTEK=['R','S','P','O'],NOTEN={R:'Rentabilité',S:'Stabilité',P:'Prévisibilité',O:'Opportunité'},NCOL={v:'#14D3A9',o:'#F79A3E',r:'#ED6965'};
 const NOTED={C:{R:'Est-il cher à servir ? Vert : il consomme quand l’électricité est bon marché.',S:'Son volume de l’année est-il sûr ? Vert : il ne bougera pas.',P:'Sait-on la veille ce qu’il consommera ? Vert : on se trompe peu, donc peu d’écarts à payer.',O:'Peut-on gagner plus avec lui ? Vert : il peut réduire ou décaler sa conso.'},
  P:{R:'Sa production vaut-elle cher ? Vert : il produit aux heures chères.',S:'Son volume de l’année est-il sûr ? Vert : il varie peu d’une année à l’autre.',P:'Sait-on la veille ce qu’il produira ? Vert : on se trompe peu, donc peu d’écarts à payer.',O:'Peut-on gagner plus avec lui ? Vert : il s’arrête aux prix négatifs ou vend ses garanties d’origine.'}};
@@ -753,7 +765,11 @@ const META_C=[
  {nm:2.5,no:{R:['v','Bon marché : trois équipes, jour et nuit.'],S:['o','Volume incertain : dépend des commandes de voitures.'],P:['v','Facile à prévoir : planning connu à l’avance.'],O:['v','Vraie valeur en plus : peut décaler une équipe de nuit.']}},
  {nm:5,no:{R:['o','Coût moyen : chauffage et cuisines le soir.'],S:['o','Volume incertain : dépend du tourisme.'],P:['o','Moyennement prévisible : remplissage variable.'],O:['o','Un peu en plus : peut baisser la clim.']}},
  {nm:2,no:{R:['v','Bon marché : conso plate, jour et nuit.'],S:['v','Volume sûr : contrat de long terme.'],P:['v','Très facile à prévoir.'],O:['o','Un peu en plus : peut lancer ses calculs la nuit.']}},
- {nm:4,no:{R:['o','Coût moyen : ouverts en journée.'],S:['v','Volume sûr : réseau de magasins stable.'],P:['o','Moyennement prévisible : plus de monde le week-end.'],O:['o','Un peu en plus : peut baisser l’éclairage.']}}];
+ {nm:4,no:{R:['o','Coût moyen : ouverts en journée.'],S:['v','Volume sûr : réseau de magasins stable.'],P:['o','Moyennement prévisible : plus de monde le week-end.'],O:['o','Un peu en plus : peut baisser l’éclairage.']}},
+ {nm:6,no:{R:['r','Coûte cher : pointes le matin et le soir, aux heures chères.'],S:['o','Volume incertain : des salles ouvrent ou ferment.'],P:['o','Moyennement prévisible : fréquentation variable.'],O:['o','Un peu en plus : peut décaler le chauffage de l’eau.']}},
+ {nm:4,no:{R:['v','Bon marché : vides le soir, l’été et le week-end, quand c’est cher.'],S:['v','Volume sûr : toujours les mêmes lycées.'],P:['v','Facile à prévoir : calendrier scolaire connu.'],O:['r','Rien en plus : ne peut pas couper pendant les cours.']}},
+ {nm:2,no:{R:['v','Bon marché : process continu, jour et nuit.'],S:['r','Volume risqué : une ligne peut s’arrêter longtemps.'],P:['v','Facile à prévoir : production planifiée.'],O:['v','Vraie valeur en plus : peut couper contre paiement.']}},
+ {nm:6,no:{R:['o','Coût moyen : pompes à chaleur l’hiver, maisons bien isolées.'],S:['v','Volume sûr : quartier déjà habité.'],P:['o','Moyennement prévisible : dépend du froid.'],O:['o','Un peu en plus : thermostats pilotables.']}}];
 const META_P=[
  {nm:4,no:{R:['o','Vaut moyen : produit surtout l’hiver, mais aussi la nuit quand c’est bon marché.'],S:['o','Volume incertain : certaines années sont moins ventées.'],P:['r','Difficile à prévoir la veille : le vent se prévoit mal.'],O:['o','Un peu en plus : peut s’arrêter aux prix négatifs.']}},
  {nm:3,no:{R:['o','Vaut moyen : produit beaucoup l’hiver.'],S:['v','Volume sûr : le vent du large est régulier.'],P:['o','Moyennement prévisible : mieux prévu qu’à terre.'],O:['o','Un peu en plus : peut s’arrêter aux prix négatifs.']}},
@@ -766,12 +782,16 @@ const META_P=[
  {nm:4,no:{R:['v','Vaut cher : les crêtes ventent aussi les soirs d’hiver, aux heures chères.'],S:['o','Volume incertain : années plus ou moins ventées.'],P:['r','Difficile à prévoir : rafales.'],O:['o','Un peu en plus : peut s’arrêter aux prix négatifs.']}},
  {nm:5,no:{R:['o','Vaut moyen : produit plus tôt et plus tard que le solaire fixe.'],S:['v','Volume sûr : production stable.'],P:['o','Moyennement prévisible : les nuages surprennent.'],O:['v','Vraie valeur en plus : pilotable à distance.']}},
  {nm:3,no:{R:['v','Vaut cher : peut garder son eau pour les heures chères.'],S:['o','Volume incertain : dépend de la neige de l’hiver.'],P:['v','Facile à prévoir.'],O:['v','Vraie valeur en plus : garanties d’origine recherchées.']}},
- {nm:4,no:{R:['o','Vaut moyen : produit surtout l’hiver.'],S:['o','Volume incertain : années plus ou moins ventées.'],P:['o','Moyennement prévisible : vent de mer.'],O:['o','Un peu en plus : peut s’arrêter aux prix négatifs.']}}];
-CONS.forEach((c,i)=>Object.assign(c,META_C[i]||META_C[0],{img:'cons-'+({sup:'ter',pap:'ind',etu:'res',hop:'col',aut:'ind',hot:'ter',dc:'ind',bri:'ter'}[c.k]||c.k)}));
+ {nm:4,no:{R:['o','Vaut moyen : produit surtout l’hiver.'],S:['o','Volume incertain : années plus ou moins ventées.'],P:['o','Moyennement prévisible : vent de mer.'],O:['o','Un peu en plus : peut s’arrêter aux prix négatifs.']}},
+ {nm:5,no:{R:['r','Vaut peu : produit à midi, quand le prix est bas.'],S:['v','Volume sûr : stable d’une année à l’autre.'],P:['o','Moyennement prévisible : les nuages surprennent.'],O:['o','Un peu en plus : garanties d’origine.']}},
+ {nm:4,no:{R:['o','Vaut moyen : produit surtout l’hiver.'],S:['o','Volume incertain : années plus ou moins ventées.'],P:['r','Difficile à prévoir : le vent se prévoit mal.'],O:['o','Un peu en plus : peut s’arrêter aux prix négatifs.']}},
+ {nm:3,no:{R:['v','Vaut cher : garde son eau pour les heures chères.'],S:['o','Volume incertain : dépend de la pluie.'],P:['v','Facile à prévoir.'],O:['v','Vraie valeur en plus : pilotable à distance.']}},
+ {nm:3,no:{R:['o','Vaut moyen : produit beaucoup l’hiver.'],S:['v','Volume sûr : vent du large très régulier.'],P:['o','Moyennement prévisible.'],O:['o','Un peu en plus : peut s’arrêter aux prix négatifs.']}}];
+CONS.forEach((c,i)=>Object.assign(c,META_C[i]||META_C[0],{img:'cons-'+({sup:'ter',pap:'ind',etu:'res',hop:'col',aut:'ind',hot:'ter',dc:'ind',bri:'ter',gym:'ter',col2:'col',chi:'ind',res2:'res'}[c.k]||c.k)}));
 PROD.forEach((p,i)=>Object.assign(p,META_P[i]||META_P[0],{img:'prod-'+p.k}));
-const ORD_C=[0,4,5,3,1,2,6,7,8,9,10,11],ORD_P=[0,2,3,1,5,4,6,7,8,9,10,11];
+const ORD_C=[0,4,5,3,1,2,6,7,8,9,10,11,12,13,14,15],ORD_P=[0,2,3,1,5,4,6,7,8,9,10,11,12,13,14,15];
 /* catalogue de la partie : deux cartes de chaque sorte par équipe */
-function aoCat(st,kind){const n=Math.min(12,2*st.teams.length),L=(kind==='C'?ORD_C:ORD_P);if(kind==='C')return L.slice(0,n);
+function aoCat(st,kind){const n=Math.min(16,2*st.teams.length),L=(kind==='C'?ORD_C:ORD_P);if(kind==='C')return L.slice(0,n);
  const ok=L.filter(i=>aoVol(st,'P',i).v>=Math.max(120,.25*st.days.length*120)),nt=st.teams.length;return(ok.length>=nt?ok:ok.concat(L.filter(i=>!ok.includes(i)))).slice(0,Math.max(nt,Math.min(n,ok.length)))}
 function aoLot(st,kind,i){return{id:'lot',cards:{cons:kind==='C'?[i]:[],prod:kind==='P'?[i]:[],flex:0,power:0,ctr:'AGG'},ev:st.days.map(()=>0)}}
 /* volume sur la partie (MWh, une heure représentative par journée) et prix de marché moyen pondéré par ce volume */
@@ -794,7 +814,7 @@ function aoAff(st,t,j){const p=PROD[j],cl=(t.won||[]).map(i=>CONS[i]);if(!cl.len
 /* objectifs secrets et enveloppes de remise */
 const TOBJ={conq:{n:'Conquête',d:'Gagne au moins 2 clients, et finis l’année sans perte.',f:1.6},rent:{n:'Rentabilité',d:'Finis l’année avec un résultat d’au moins',f:.5},secu:{n:'Sécurité',d:'Ne perds jamais plus de',f:1}};
 function aoColl(st,kind,i){const S=aoSheet(st,kind,i);return Math.round(S.v*S.base*0.15)}
-function aoSetup(st){const GAR=Math.round(['C','P'].reduce((a,k)=>{const cat=aoCat(st,k);return a+cat.reduce((s,i)=>s+aoColl(st,k,i),0)/cat.length},0)/2*3.2/1000)*1000;const E=['C','P'].reduce((a,k)=>{const cat=aoCat(st,k);return a+cat.reduce((s,i)=>{const S=aoSheet(st,k,i);return s+S.nm*S.v},0)/cat.length},0);
+function aoSetup(st){const GAR=Math.round(['C','P'].reduce((a,k)=>{const cat=aoCat(st,k);return a+cat.reduce((s,i)=>s+aoColl(st,k,i),0)/cat.length},0)/2*1.6*(aoCat(st,'C').length+aoCat(st,'P').length)/2/st.teams.length/1000)*1000;const E=['C','P'].reduce((a,k)=>{const cat=aoCat(st,k);return a+cat.reduce((s,i)=>{const S=aoSheet(st,k,i);return s+S.nm*S.v},0)/cat.length},0);
  const ks=['conq','rent','secu'];const R=rng(hashS(st.seed,'tobj'));const sh=ks.map(k=>[R(),k]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
  st.ao={kind:'C',round:1,off:{C:{1:{},2:{},3:{}},P:{1:{},2:{},3:{}}},res:{},prev:{},E:Math.round(E)};
  st.tobj={};st.teams.forEach((t,i)=>{const k=t.style?({S:'conq',M:'secu',P:'rent'}[t.style]):sh[i%3];st.tobj[t.id]={k,env:GAR,target:k==='rent'?Math.round(E*6/1000)*1000:k==='secu'?Math.round(E*4.5/1000)*1000:0};t.won=[];t.wonP=[]})}
@@ -912,6 +932,52 @@ function drawMO(svg,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
  svg.innerHTML=s}
 function legend(blocks,tl){const ts=[...new Set(blocks.map(b=>b.t))];return`<div class="legend">${ts.map(t=>`<span><i style="background:${TC[t]}"></i>${TN[t]}</span>`).join('')}${tl?tl.map(([nm,c])=>`<span><i style="background:none;outline:3px solid ${c}"></i>${esc(nm)}</span>`).join(''):'<span><i style="background:none;outline:2px solid #e9eef6"></i>Joueurs</span>'}<span><i style="background:none;outline:2px dashed #ffd23f"></i>Fixe le prix</span></div>`}
 
+/* ---------- accueil du joueur : créer son acteur, brief, explication de chaque phase ---------- */
+const OBK=(st,t)=>'geob-'+st.room+'-'+t.id;
+const obSeen=(st,t,k)=>{try{return!!(ls.get(OBK(st,t))||{})[k]}catch(e){return false}};
+const obSet=(st,t,k)=>{try{const o=ls.get(OBK(st,t))||{};o[k]=1;ls.set(OBK(st,t),o)}catch(e){}};
+function obBrief(st,t){const ob=st.tobj[t.id],o=TOBJ[ob.k],nd=st.days.length;
+ const goal=ob.k==='rent'?`Finir la partie avec un résultat d’au moins ${KE(ob.target)}.`:ob.k==='secu'?`Ne jamais perdre plus de ${KE(ob.target)} sur une seule journée.`:'Gagner au moins deux clients, et finir la partie sans perdre d’argent.';
+ return`<div class="card ob"><p class="obk">Ton entreprise</p><h2>${esc(t.name)}</h2>
+ <h3>Ton métier</h3>
+ <p>Tu diriges une entreprise d’électricité. Elle fait deux choses :</p>
+ <ul><li><b>Fournisseur.</b> Tu vends de l’électricité à des clients : des usines, des magasins, des foyers. Tu leur promets un prix fixe pour toute la partie.</li>
+ <li><b>Agrégateur.</b> Tu achètes l’électricité produite par des parcs éoliens, solaires ou hydrauliques, à un prix fixe lui aussi, puis tu la revends.</li></ul>
+ <p>Entre les deux, il y a <b>le marché de l’électricité</b>. Son prix change tous les jours, parfois beaucoup : il monte quand il fait froid, il baisse quand il y a du vent et du soleil.</p>
+ <p>Ton argent vient de l’écart entre les prix fixés avec tes clients et tes producteurs, et le prix du marché. Si le marché bouge dans le mauvais sens, tu peux perdre de l’argent.</p>
+ <h3>Le déroulé de la partie</h3>
+ <ol><li><b>Les appels d’offres.</b> Tu gagnes tes clients, puis tes producteurs, en proposant un prix.</li>
+ <li><b>Le marché à terme.</b> Tu peux acheter ou vendre de l’électricité à l’avance, à prix bloqué, pour te protéger.</li>
+ <li><b>Les journées.</b> La partie dure ${nd} journée${nd>1?'s':''}. Chaque journée, la météo change et le prix du marché tombe. Tu ajustes tes achats et tes ventes.</li>
+ <li><b>Le bilan.</b> On compare ce que tu avais prévu de gagner à ce que tu as vraiment gagné.</li></ol>
+ <h3>Ton objectif secret : ${o.n}</h3>
+ <p class="obg">${goal}</p><p class="hint">Les autres équipes ont peut-être un objectif différent. Personne ne connaît le tien.</p>
+ <h3>Ton budget de garanties : ${KE(ob.env)}</h3>
+ <p>Chaque contrat que tu signes en bloque une partie : c’est l’argent que la banque te demande de mettre de côté au cas où les choses tournent mal. Quand ton budget est épuisé, tu ne peux plus signer de nouveau contrat. Toutes les équipes ont le même budget.</p>
+ <h3>Comment on gagne</h3>
+ <p>À la fin, l’équipe qui a gagné le plus d’argent est première.</p>
+ <div class="row"><button class="btn main big2" type="button" data-ob="brief">J’ai compris</button></div></div>`}
+function obPhase(st,t,kd){const C=kd==='C',ob=st.tobj[t.id],cat=aoCat(st,kd),ex=aoSheet(st,kd,cat[0]);
+ return`<div class="card ob"><p class="obk">Phase 1 sur 4 · ${C?'première partie : les clients':'deuxième partie : les producteurs'}</p><h2>${C?'L’appel d’offres des clients':'L’appel d’offres des producteurs'}</h2>
+ <h3>Ce qui se passe</h3>
+ <p>${C?`${cat.length} clients cherchent un fournisseur pour la partie. Chaque carte est un client. Tu peux faire une offre sur autant de clients que tu veux.`:`${cat.length} parcs de production cherchent quelqu’un pour acheter leur électricité. Chaque carte est un parc. Tu peux faire une offre sur autant de parcs que tu veux.`}</p>
+ <h3>Comment lire une carte</h3>
+ <ul><li><b>Les MW</b> disent la puissance ${C?'du client':'du parc'}. <b>Les MWh</b> disent la quantité d’électricité ${C?'qu’il consommera':'qu’il produira'} pendant la partie. C’est ce chiffre qui compte pour ton argent.</li>
+ <li><b>Quatre notes de couleur.</b> Vert : bon pour toi. Orange : moyen. Rouge : risqué. Chacune a une phrase qui dit pourquoi.</li></ul>
+ <div class="obn">${NOTEK.map(k=>`<div><b>${NOTEN[k]}</b><span>${esc(NOTED[kd][k])}</span></div>`).join('')}</div>
+ <h3>Le prix que tu proposes</h3>
+ <p>Pour chaque carte, le jeu calcule un <b>prix de base</b> à ta place. Il part du prix du marché, puis ajoute ou retire des suppléments selon les notes : ${C?'un client qui consomme aux heures chères coûte plus cher à servir, donc son prix de base est plus haut':'un parc qui produit aux heures où l’électricité vaut peu vaut moins, donc son prix de base est plus bas'}. Tu peux voir le détail dans « Fiche de prix ».</p>
+ <p>Toi, tu choisis seulement <b>ta marge</b>, avec le curseur : c’est ce que tu gagnes sur chaque MWh. ${C?'Ton prix de vente = prix de base + ta marge.':'Ton prix d’achat = prix de base − ta marge.'}</p>
+ <p class="obx">Exemple : une marge de 3 € sur un contrat de ${N(ex.v)} MWh te rapporte 3 × ${N(ex.v)} = ${KE(3*ex.v)} si tout se passe comme prévu.</p>
+ <h3>Qui gagne la carte</h3>
+ <p>${C?'Le client choisit le fournisseur <b>le moins cher</b>, donc la marge la plus basse.':'Le parc choisit l’acheteur <b>qui paie le plus</b>, donc la marge la plus basse.'} Il y a deux tours :</p>
+ <ol><li><b>Premier tour.</b> Tu fais tes offres en secret.</li><li><b>Offre finale.</b> Tu vois ton classement sur chaque carte (premier, deuxième…), sans voir les prix des autres. Tu peux baisser ou monter ta marge une dernière fois. Seules les cartes où tu as fait une offre au premier tour restent ouvertes.</li></ol>
+ <h3>Les limites</h3>
+ <ul><li><b>Tes garanties.</b> Chaque carte gagnée en bloque une partie (${KE(ob.env)} au total). Une carte que tu ne peux plus couvrir est grisée.</li>
+ <li><b>Si tu ne gagnes rien</b>, tu deviens ${C?'<b>fournisseur de secours</b> : l’État te confie au hasard le portefeuille d’un fournisseur qui a fait faillite':'<b>acheteur obligé</b> : l’État t’oblige à racheter au hasard la production d’un des parcs restants'}, avec une petite marge.</li></ul>
+ <h3>À quoi faire attention</h3>
+ <p>Une marge trop basse te fait gagner la carte, mais si le marché tourne mal pendant l’année, tu perds de l’argent. Une marge trop haute te fait perdre la carte. Et la marge n’est pas tout : ${C?'un client rouge en prévisibilité te fera payer des erreurs pendant les journées':'un parc rouge en prévisibilité te fera payer des erreurs pendant les journées'}.</p>
+ <div class="row"><button class="btn main big2" type="button" data-ob="ph${kd}">Voir les ${C?'clients':'parcs'}</button></div></div>`}
 const AOKN={C:'clients',P:'producteurs'};
 const tcolOfId=(st,id)=>{const i=st.teams.findIndex(t=>t.id===id);return['#FFFD82','#FF9EC4','#A0E7FF','#C3A6FF','#9BE564','#FFB86B','#7FDBFF'][i%7]};
 function aoCardHTML(st,kind,i,x){x=x||{};const c=kind==='C'?CONS[i]:PROD[i],S=aoSheet(st,kind,i),mw=kind==='C'?c.mw:(c.w||c.s||c.h);
@@ -1260,11 +1326,13 @@ function phone(room){
   if(!me.name){el.innerHTML=`<div class="card"><h2>Salle ${esc(room)}</h2><label class="f" for="nm">Ton prénom</label><input type="text" id="nm" maxlength="16" autocomplete="given-name"><div class="row"><button class="btn main" id="jn" type="button">Entrer</button></div></div>`;return}
   if(!st){el.innerHTML='<div class="card"><p class="hint">Connexion à la salle…</p></div>';return}
   const p=P();if(!p){el.innerHTML='<div class="card"><p class="hint">On t’ajoute à la salle…</p></div>';return}
-  if(st.phase==='lobby'||!p.team){el.innerHTML=`<div class="card res"><h2>Bienvenue ${esc(p.name)} !</h2><p class="hint">${st.phase==='lobby'?(p.team?'Tu es dans l’équipe <b>'+esc((st.teams.find(t=>t.id===p.team)||{}).name||'')+'</b>. ':'')+'L’animateur forme les équipes. Regarde le grand écran.'+(p.team?`<label class="f" for="tnm" style="margin-top:14px">Nom de ton équipe</label><input type="text" id="tnm" maxlength="22" value="${esc((st.teams.find(t=>t.id===p.team)||{}).name||'')}"><div class="row"><button class="btn main" id="tnb" type="button">Valider le nom</button></div>`:''):'La partie est en cours : l’animateur peut te placer dans une équipe. Si tu jouais déjà, recharge la page avec le même prénom.'}</p></div>`;return}
+  if(st.phase==='lobby'||!p.team){el.innerHTML=`<div class="card res"><h2>Bienvenue ${esc(p.name)} !</h2><p class="hint">${st.phase==='lobby'?(p.team?'Tu es dans l’équipe <b>'+esc((st.teams.find(t=>t.id===p.team)||{}).name||'')+'</b>. ':'')+'L’animateur forme les équipes. Regarde le grand écran.'+(p.team?`<div class="ob" style="margin-top:14px"><h3>Crée ton acteur de marché</h3><p>Ton équipe est une entreprise d’électricité. Donne-lui un nom : c’est lui qui apparaîtra sur le grand écran et dans le classement.</p></div><label class="f" for="tnm">Nom de ton entreprise</label><input type="text" id="tnm" maxlength="22" value="${esc((st.teams.find(t=>t.id===p.team)||{}).name||'')}"><div class="row"><button class="btn main" id="tnb" type="button">Créer mon entreprise</button></div>`:''):'La partie est en cours : l’animateur peut te placer dans une équipe. Si tu jouais déjà, recharge la page avec le même prénom.'}</p></div>`;return}
   const t=st.teams.find(x=>x.id===p.team);const solo=!!(p.role&&t&&!st.players.some(q=>q.id!==p.id&&q.team===p.team&&q.role));let pR=solo&&soloRole?soloRole:p.role;{const kq=pk(st);if(solo&&kq&&!decOf(kq)[pR]){const f=['F','R','X','K'].find(r=>decOf(kq)[r]);if(f)pR=f}}curR=pR;if(!p.role){el.innerHTML=`<div class="card res"><h2>${esc(t?t.name:'')}</h2><p class="hint">Tu observes ton équipe : l’animateur peut te donner un poste.</p></div>`;return}
   const tabs=`<div class="seg" style="margin-bottom:10px"><button type="button" data-tab="me" aria-pressed="${tab==='me'}">Ma décision</button><button type="button" data-tab="team" aria-pressed="${tab==='team'}">Mon équipe</button></div>`;
   const kk=pk(st),soloTabs=solo?`<div class="seg" style="margin-bottom:10px">${['F','R','X','K'].map(r=>{const dn=kk&&decOf(kk)[r]&&st.dec[kk]&&st.dec[kk][t.id]&&st.dec[kk][t.id][r]!=null;const nd=kk&&!decOf(kk)[r];return`<button type="button" data-solo="${r}" ${nd?'disabled title="Rien à décider à cette étape"':''} aria-pressed="${pR===r}" style="${nd?'opacity:.3;':''}flex:1;min-height:44px;font-weight:800;border:0;background:${pR===r?RCOL[r]:'transparent'};color:${pR===r?'#0a1120':'var(--ink)'}">${r}${dn?' ✓':kk&&decOf(kk)[r]?' •':''}</button>`}).join('')}</div><p class="hint" style="margin:-4px 0 10px">Tu es seul dans ton équipe : tu tiens les 4 postes. Passe de l’un à l’autre ici.</p>`:'';
   const hd=soloTabs+`<div class="me" style="--c:${RCOL[pR]}"><div class="k">${esc(t.name)} · ${esc(PHN[st.phase]||'')}${st.days.length&&!['teams','AO','T','CAP','Y'].includes(st.phase)?' · journée '+(st.d+1):''}</div><div class="nm">${ROLES[pR]} · ${RJOB[pR].n}</div><p class="hint" style="margin:4px 0 0">${RJOB[pR].j}</p></div>`;
+  if(st.phase==='AO'&&st.ao&&!obSeen(st,t,'brief')){el.innerHTML=obBrief(st,t);return}
+  if(st.phase==='AO'&&st.ao&&st.ao.round<3&&!obSeen(st,t,'ph'+st.ao.kind)){el.innerHTML=obPhase(st,t,st.ao.kind);return}
   if(st.phase==='AO'&&st.ao){const A=st.ao,kd=A.kind,cat=aoCat(st,kd),ob=st.tobj[t.id],key=kd+A.round;
    if(A.round===3||A.round===5||(A.round===4&&!aoNeed(st,kd).includes(t.id))){const mine=(A.res[kd]||[]).filter(r=>r.t===t.id);el.innerHTML=`<div class="card"><h2>Tes ${AOKN[kd]}</h2>${mine.length?mine.map(r=>aoCardHTML(st,kd,r.c,{h:190,extra:`<p class="aopr">${r.how==='gagné'?'Gagné':r.how==='secours'?(kd==='C'?'Tiré au sort : fournisseur de secours':'Tiré au sort : acheteur obligé'):'Attribué d’office'} · prix ${E(aoSheet(st,kd,r.c).price(r.m))} · marge ${r.m.toFixed(2).replace('.',',')} €/MWh</p>`})).join(''):'<p class="hint">Aucune carte.</p>'}<p class="hint">Regarde le grand écran.</p></div>`;return}
    const rr=A.round===4?3:A.round,sent=A.off[kd][rr][t.id];if(!aoDraft[key]){aoDraft[key]={};const src=sent||(A.round===2?A.off[kd][1][t.id]:null)||{};Object.entries(src).forEach(([i,v])=>aoDraft[key][i]=v)}
@@ -1282,7 +1350,7 @@ function phone(room){
     return`<div class="aopl"><div><span>Déjà signé</span><b>${KE(sg)}</b><small>${nsg} contrat${nsg>1?'s':''}</small></div><div><span>Tes offres en cours</span><b id="aopt2">${KE(prevT)}</b><small>si tu gagnes tout</small></div><div class="tot"><span>Total possible</span><b id="aopt3" data-sg="${Math.round(sg)}">${KE(sg+prevT)}</b><small>${tgt?`objectif ${KE(tgt)}`:'avant aléas de l’année'}</small></div></div>`})()}
    <div class="aoenv"><span>Garanties</span><i><em id="aoe" style="width:${Math.min(100,Math.round(100*used/Math.max(1,ob.env)))}%;${used>ob.env?'background:var(--neg)':''}"></em></i><b id="aoet">${KE(used)} / ${KE(ob.env)}</b></div>
    <p class="hint" id="aogh">Chaque contrat bloque 15 % de sa valeur en garanties. La jauge compte tes contrats signés et toutes tes offres, comme si tu gagnais tout. ${used>ob.env?'<b class="neg">Au-delà du budget, tu ne pourras pas tout gagner : les offres les moins chères passent d’abord.</b>':''}<span hidden id="aopt"></span></p>
-   ${cards}<div class="row"><button class="btn main big2" id="aosend" type="button">${sent?'Modifier mes offres':'Envoyer mes offres'}</button></div>${sent?'<div class="okb">Offres envoyées ✓</div>':''}</div>`;return}
+   ${cards}<p class="hint"><button class="lnk" type="button" data-obr="1">Relire l’explication de cette phase</button></p><div class="row"><button class="btn main big2" id="aosend" type="button">${sent?'Modifier mes offres':'Envoyer mes offres'}</button></div>${sent?'<div class="okb">Offres envoyées ✓</div>':''}</div>`;return}
   if(tab==='team'){el.innerHTML=`<div class="card">${tabs}${hd}${dashHTML(st,t,true)}</div>`;return}
   const v=st.view[t.id],k=pk(st);let body='';
   const obj=OBJ[pR].find(o=>o.k===p.obj),objB=obj?`<details ${showObj?'open':''} id="objD"><summary>Mon objectif secret</summary><p class="hint">${esc(obj.n)} Garde-le pour toi : il sera révélé au bilan annuel.</p></details>`:'';
@@ -1322,6 +1390,8 @@ function phone(room){
   else if(b.dataset.tab){tab=b.dataset.tab;lastKey='';view()}
   else if(b.dataset.solo){soloRole=b.dataset.solo;draft=null;tab='me';lastKey='';view();scrollTo(0,0)}
   else if(b.dataset.op!==undefined){draft=+b.dataset.op;view()}
+  else if(b.dataset.obr){const p=P(),t=st.teams.find(x=>x.id===p.team);try{const o=ls.get(OBK(st,t))||{};delete o['ph'+st.ao.kind];ls.set(OBK(st,t),o)}catch(e){}lastKey='';view();scrollTo(0,0)}
+  else if(b.dataset.ob){const p=P(),t=st.teams.find(x=>x.id===p.team);obSet(st,t,b.dataset.ob);lastKey='';view();scrollTo(0,0)}
   else if(b.id==='aosend'){const A=st.ao;act({type:'bids',kind:A.kind,round:A.round,o:aoDraft[A.kind+A.round]||{}});buzz(30);b.textContent='Envoyé !'}
   else if(b.dataset.tr!==undefined){trSel=+b.dataset.tr;lastKey='';view()}
   else if(b.id==='fxb'){const p=P();if(!p)return;const t=st.teams.find(x=>x.id===p.team);const left=FIXMAX[curR]-fixSum(st.fixL[t.id],curR);act({type:'fix',r:curR,pct:Math.min(trSel,left)});buzz([30,40,30]);b.disabled=true;b.textContent='Fixé !'}
