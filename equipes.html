@@ -278,6 +278,23 @@ body{background:transparent!important}html{background:#183049}
 .ptag.pd::after,.pgate.pd::after{left:50%;top:100%;margin-left:-7px;border-top-color:color-mix(in srgb,var(--c) 70%,transparent)}
 .ptag.pu::after,.pgate.pu::after{left:50%;bottom:100%;margin-left:-7px;border-bottom-color:color-mix(in srgb,var(--c) 70%,transparent)}
 .ptag.pr::after{top:50%;left:100%;margin-top:-7px;border-left-color:color-mix(in srgb,var(--c) 70%,transparent)}
+.jauge{margin:12px 0;padding:14px;border-radius:14px;background:var(--pan2);text-align:center}
+.jauge b{display:block;font:800 34px "JetBrains Mono",monospace;color:var(--acc)}
+.jauge input{width:100%;height:44px;accent-color:var(--acc)}
+.jl{display:flex;justify-content:space-between;font-size:12px;color:var(--mut)}
+@media (max-width:640px){.pcard{flex:1 1 calc(50% - 8px);aspect-ratio:auto;min-height:0;font-size:13px}.pcard img{aspect-ratio:16/9}.pc{gap:8px}}
+.stepb{margin:0 0 10px;padding:10px 12px;border-radius:10px;background:color-mix(in srgb,var(--teal) 22%,var(--pan2));border-left:4px solid var(--teal);font-weight:600;font-size:15px}
+.stepb small{font-weight:500;color:var(--tx2)}
+.pcard,.evc{cursor:zoom-in}
+.zoomov{position:fixed;inset:0;z-index:999;background:#0a1120d9;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:16px;backdrop-filter:blur(4px)}
+.zoomov .zoomed{flex:none!important;width:min(340px,86vw)!important;aspect-ratio:63/88!important;font-size:17px!important;cursor:default}
+.zoomov .zoomed b{font-size:20px!important}
+.zoomov p{color:#fff;opacity:.7;margin:0}
+@media (min-width:900px){.phone{max-width:min(1180px,96vw)!important;width:100%}.phone .opts{grid-template-columns:repeat(4,1fr)}.phone .card{padding:26px 32px}}
+.tchoice{display:grid;gap:8px;grid-template-columns:repeat(auto-fit,minmax(220px,1fr))}
+.tc{display:flex;flex-direction:column;align-items:flex-start;gap:3px;text-align:left;padding:10px 12px;border-radius:12px;border:2px solid var(--c);background:var(--pan2);color:var(--ink);font:inherit;cursor:pointer}
+.tcr{font-weight:800;color:var(--c);font-size:13px}.tcq{font-size:14px;color:var(--tx2)}.tca{font:700 16px "JetBrains Mono",monospace}
+.plain{margin:6px 0 8px;padding:10px 12px;border-radius:10px;background:#fff3c4;color:#2b2410;font-size:15.5px;line-height:1.4}
 .ac .back{background:url(cartes/dos.jpg) center/cover,#17243b}
 
 /* v4 : ergonomie */
@@ -740,6 +757,50 @@ function drawMO(svg,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)retu
  svg.innerHTML=s}
 function legend(blocks,tl){const ts=[...new Set(blocks.map(b=>b.t))];return`<div class="legend">${ts.map(t=>`<span><i style="background:${TC[t]}"></i>${TN[t]}</span>`).join('')}${tl?tl.map(([nm,c])=>`<span><i style="background:none;outline:3px solid ${c}"></i>${esc(nm)}</span>`).join(''):'<span><i style="background:none;outline:2px solid #e9eef6"></i>Joueurs</span>'}<span><i style="background:none;outline:2px dashed #ffd23f"></i>Fixe le prix</span></div>`}
 
+const STEP={AO:'Étape 1 · Les clients choisissent leur fournisseur. Fixe ton prix : le moins cher gagne les plus gros clients.',
+T:'Étape 2 · On achète et vend à l’avance, à prix fixé, pour se protéger des surprises.',
+CAP:'Étape 3 · On promet à RTE d’être là les jours de grand froid.',
+M:'Avant la journée · Dernier ajustement à prix fixé pour le mois.',
+R:'La veille · On prévoit demain et on garde de la marge pour RTE.',
+D:'La veille · Le grand marché du lendemain : chacun annonce ce qu’il achète et vend.',
+I:'Le jour même · On corrige avec les dernières nouvelles.',
+X:'Le moment J · Il faut que tout ce qui entre dans ton île soit égal à ce qui sort.'};
+document.addEventListener('click',e=>{const c=e.target.closest('.pcard,.evc');if(!c||e.target.closest('.zoomov'))return;const o=document.createElement('div');o.className='zoomov';const k=c.cloneNode(true);k.classList.add('zoomed');o.appendChild(k);const p=document.createElement('p');p.textContent='Touche pour fermer';o.appendChild(p);o.addEventListener('click',()=>o.remove());document.body.appendChild(o)});
+const RJOB={F:{n:'Le vendeur',j:'Tu achètes l’électricité de tes clients. Ton but : l’avoir au bon prix, sans en manquer.'},
+ R:{n:'Le producteur',j:'Tu vends l’électricité de tes éoliennes, panneaux ou barrages. Ton but : la vendre cher, sans promettre plus que ce que tu produis.'},
+ X:{n:'Le joker',j:'Ta centrale ou ta batterie s’allume quand on veut. Ton but : la garder pour le bon moment (prix élevé ou coup dur).'},
+ K:{n:'Le prudent',j:'Tu décides combien l’équipe ose parier. Plus le cadre est serré, plus c’est sûr… et plus ça coûte.'}};
+const PLAIN={
+'Quelle part de la conso de tes clients couvres-tu à terme ?':'Acheter maintenant à prix fixé, ou attendre le jour J au prix du jour (peut-être moins cher, peut-être beaucoup plus).',
+'Quelle part de ta production vends-tu à terme ?':'Vendre maintenant à prix fixé, ou attendre le jour J. Attention : si le vent manque, il faudra racheter ce que tu as promis.',
+'Vends-tu ton actif flexible en blocs de pointe à terme ?':'Promettre dès maintenant ta centrale pour les heures chargées, contre un prix sûr. Mais elle ne sera plus libre le jour J.',
+'Quel cadre de risque fixes-tu pour l’équipe ?':'Combien d’électricité l’équipe peut laisser « au hasard ». Petit = sûr mais cher ; grand = risqué.',
+'Appel d’offres clients : ton prix, par rapport au coût complet estimé ?':'Le prix que tu demandes à tes clients. Trop bas : tu gagnes des clients mais tu perds de l’argent. Trop haut : ils partent ailleurs.',
+'Rachat de parcs : quel prix proposes-tu aux propriétaires (par MW installé et par jour) ?':'Pour avoir des éoliennes, tu les loues à leurs propriétaires. Plus tu paies, plus tu as de chances de les avoir.',
+'Demandes-tu à tes clients de réduire leur conso le jour de pointe ?':'Payer tes clients pour qu’ils consomment moins quand l’électricité est rare.',
+'Quelle capacité certifies-tu sur tes parcs ?':'Tu promets à RTE que tes parcs seront là les jours de grand froid. Tu es payé pour ça, mais puni si tu manques.',
+'Quelle part de ton actif flexible certifies-tu ?':'Tu promets à RTE que ta centrale sera dispo les jours de grand froid. Payé si tu tiens, puni sinon.',
+'Couvres-tu le prix de la capacité (fixé à 120 €/MW) ?':'Payer maintenant un prix connu pour la « garantie hiver », ou attendre son prix final.',
+'Ajustes-tu la couverture de tes clients pour ce mois ?':'Le mois arrive : tu peux acheter un peu plus ou revendre une partie à prix fixé.',
+'Ajustes-tu tes ventes de production pour ce mois ?':'Le mois arrive : tu peux vendre un peu plus de ta production ou en racheter.',
+'Ton bloc de pointe pour ce mois ?':'Promets-tu ta centrale pour les heures chargées de ce mois, à prix fixé ?',
+'Ton cadre de risque pour ce mois ?':'Ce mois-ci, l’équipe joue plus prudent ou plus audacieux ?',
+'Ton prévisionniste donne un signal. Quelle conso retiens-tu ?':'Combien tes clients vont consommer demain ? Ton prévisionniste a un avis : tu le suis ou pas ?',
+'Ton prévisionniste météo donne un signal. Quelle production retiens-tu ?':'Combien tes parcs vont produire demain ? La météo a un avis : tu le suis ou pas ?',
+'Quelle part de ton actif réserves-tu pour RTE ?':'RTE te paie pour garder ta centrale prête en cas de pépin. Mais réservée, elle ne vend rien au marché.',
+'Achètes-tu une marge de sécurité au day-ahead ?':'Acheter un peu plus que prévu, au cas où tes clients consomment plus.',
+'Quelle part de ta conso prévue achètes-tu au day-ahead ?':'Demain, tu achètes tout maintenant (prix du jour connu ce soir), ou tu attends les dernières heures ?',
+'À quel prix plancher offres-tu tes parcs ?':'En dessous de quel prix préfères-tu arrêter tes éoliennes plutôt que vendre ?',
+'À quel prix offres-tu ton actif flexible au day-ahead ?':'À partir de quel prix ta centrale s’allume. Trop cher : elle reste éteinte. Abuser peut attirer le gendarme (la CRE).',
+'Achètes-tu une option contre une flambée du prix ?':'Une assurance : tu paies un peu, et si le prix explose, tu es protégé.',
+'Corriges-tu la conso après la nouvelle prévision ?':'La prévision a changé : tu rachètes ou revends pour coller à la nouvelle estimation ?',
+'Corriges-tu ta production après la nouvelle prévision ?':'La météo a changé : tu ajustes ce que tu as vendu ?',
+'Que fais-tu de ton actif non vendu en intraday ?':'Il reste de la place dans ta centrale : tu la vends maintenant ou tu la gardes pour la dernière minute ?',
+'Comment positionnes-tu l’équipe avant le temps réel ?':'Juste avant le moment J : tu joues la sécurité ou tu tentes un coup ?',
+'Demandes-tu un effacement à tes clients ?':'Demander à tes clients de baisser leur conso maintenant, contre paiement.',
+'Brides-tu ta production ?':'Arrêter une partie de tes éoliennes ou panneaux (utile quand le prix est négatif).',
+'Que fait ton actif flexible en temps réel ?':'Au dernier moment : ta centrale aide ton équipe, aide RTE, ou reste éteinte ?',
+'Rachètes-tu l’écart attendu en urgence ?':'Il te manque (ou tu as trop) d’électricité : tu corriges maintenant, ou tu laisses RTE le faire (et tu paies le prix d’écart) ?'};
 const CIMG=(f,h)=>`<img src="cartes/${f}.jpg" alt="" loading="lazy" onerror="this.remove()" style="display:block;width:100%;height:${h||96}px;object-fit:cover;border-radius:6px;margin:-2px 0 6px">`;
 const EVIMG={plus:'ev-plus',fail:'ev-fail',mnt:'ev-mnt',avar:'ev-ava',miss:'ev-fragile',perf:'ev-parfaite',none:'ev-rien'};
 /* ---------- Le Grand Équilibre · Équipes : application ---------- */
@@ -981,7 +1042,7 @@ function dashHTML(st,t,big){const v=st.view&&st.view[t.id];if(!v)return'<p class
  ${big?`<div class="chips">${['F','R','X','K'].map(r=>{const p=m[r],ok=k&&p&&isDone(st,k,p);return`<span class="chip ${ok?'done':''}"><span class="tag" style="background:${RCOL[r]}">${RIMG(r)}</span>${ROLES[r]} : ${p?esc(p.name):'pilote auto'}${ok?' ✓':''}</span>`}).join('')}</div>`:''}
  <div class="two"><div><small>Couverture clients</small><b>${v.F} %</b></div><div><small>Production vendue à terme</small><b>${v.Rh} %</b></div></div>
  ${v.da&&['SPOT','I','X','B'].includes(st.phase)&&!(st.phase==='SPOT'&&st.rev===0)?`<div class="two"><div><small>Day-ahead</small><b>${E(v.da.P)}</b></div><div><small>Acheté / vendu au day-ahead</small><b>${N(v.da.buy)} / ${N(v.da.rq+v.da.xq)} MW</b></div></div><p class="hint">Actif flexible appelé : ${N(v.da.xq)} MW · renouvelable vendu : ${N(v.da.rq)} MW</p>`:''}
- ${k&&big?`<h3>Choix de l’équipe pour cette étape</h3><div class="chips">${['F','R','X','K'].map(r=>{const D=decOf(k)[r];if(!D)return'';const x=dv(st,k,t,r,false);return`<span class="chip"><span class="tag" style="background:${RCOL[r]}">${RIMG(r)}</span>${esc(optL(D,x.i))}</span>`}).join('')}</div>`:''}`}
+ ${k&&big?`<h3>Ce que ton équipe a choisi à cette étape</h3><div class="tchoice">${['F','R','X','K'].map(r=>{const D=decOf(k)[r];if(!D)return'';const x=dv(st,k,t,r,false),dn=st.dec[k]&&st.dec[k][t.id]&&st.dec[k][t.id][r]!=null;return`<button type="button" data-solo="${r}" class="tc" style="--c:${RCOL[r]}"><span class="tcr">${ROLES[r]} · ${RJOB[r].n}</span><span class="tcq">${esc(D.q)}</span><span class="tca">${dn?'✓ ':'(par défaut) '}${esc(optL(D,x.i))}</span></button>`}).join('')}</div><p class="hint">Touche un rôle pour voir sa question et changer son choix.</p>`:''}`}
 
 /* ---------- écran d’équipe (lecture seule) ---------- */
 function teamScreen(room,ti){document.body.classList.add('scr');let st=null;
@@ -1000,7 +1061,7 @@ function phone(room){
  const KEY='geq-me-'+room,ss=store('sessionStorage'),ok=x=>x&&x.id&&/^p[a-z0-9]{8,12}$/.test(x.id),fresh=()=>({id:'p'+Math.random().toString(36).slice(2,12).padEnd(10,'0'),tok:Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2),name:''});
  let me=ss.get(KEY);if(!ok(me)){const l=ls.get(KEY);me=ok(l)&&!(Date.now()-(ls.get('geq-lock-'+l.id)||0)<5000)?l:fresh()}
  const keep=()=>{ss.set(KEY,me);const l=ls.get(KEY);if(!ok(l)||l.id===me.id||Date.now()-(ls.get('geq-lock-'+l.id)||0)>5000)ls.set(KEY,me);ls.set('geq-lock-'+me.id,Date.now())};keep();setInterval(keep,2000);
- let st=null,draft=null,soloRole=null,lastKey='',lastSeen=Date.now(),pend=null,tab='me',showObj=false,out=null,t0=Date.now();
+ let curR=null,st=null,draft=null,soloRole=null,lastKey='',lastSeen=Date.now(),pend=null,tab='me',showObj=false,out=null,t0=Date.now();
  const act=m=>{const n=Date.now(),full={...m,n,id:me.id,tok:me.tok};psend(full);pend={m:full,n,t:n,k:st&&pk(st)}};
  $('#app').innerHTML=`<div class="phone" id="ph"></div><div id="live" class="sr" aria-live="polite"></div>`;
  const P=()=>st&&st.players.find(p=>p.id===me.id);
@@ -1011,15 +1072,15 @@ function phone(room){
   if(!st){el.innerHTML='<div class="card"><p class="hint">Connexion à la salle…</p></div>';return}
   const p=P();if(!p){el.innerHTML='<div class="card"><p class="hint">On t’ajoute à la salle…</p></div>';return}
   if(st.phase==='lobby'||!p.team){el.innerHTML=`<div class="card res"><h2>Bienvenue ${esc(p.name)} !</h2><p class="hint">${st.phase==='lobby'?(p.team?'Tu es dans l’équipe <b>'+esc((st.teams.find(t=>t.id===p.team)||{}).name||'')+'</b>. ':'')+'L’animateur forme les équipes. Regarde le grand écran.'+(p.team?`<label class="f" for="tnm" style="margin-top:14px">Nom de ton équipe</label><input type="text" id="tnm" maxlength="22" value="${esc((st.teams.find(t=>t.id===p.team)||{}).name||'')}"><div class="row"><button class="btn main" id="tnb" type="button">Valider le nom</button></div>`:''):'La partie est en cours : l’animateur peut te placer dans une équipe. Si tu jouais déjà, recharge la page avec le même prénom.'}</p></div>`;return}
-  const t=st.teams.find(x=>x.id===p.team);const solo=!!(p.role&&t&&!st.players.some(q=>q.id!==p.id&&q.team===p.team&&q.role));const pR=solo&&soloRole?soloRole:p.role;if(!p.role){el.innerHTML=`<div class="card res"><h2>${esc(t?t.name:'')}</h2><p class="hint">Tu observes ton équipe : l’animateur peut te donner un poste.</p></div>`;return}
+  const t=st.teams.find(x=>x.id===p.team);const solo=!!(p.role&&t&&!st.players.some(q=>q.id!==p.id&&q.team===p.team&&q.role));let pR=solo&&soloRole?soloRole:p.role;{const kq=pk(st);if(solo&&kq&&!decOf(kq)[pR]){const f=['F','R','X','K'].find(r=>decOf(kq)[r]);if(f)pR=f}}curR=pR;if(!p.role){el.innerHTML=`<div class="card res"><h2>${esc(t?t.name:'')}</h2><p class="hint">Tu observes ton équipe : l’animateur peut te donner un poste.</p></div>`;return}
   const tabs=`<div class="seg" style="margin-bottom:10px"><button type="button" data-tab="me" aria-pressed="${tab==='me'}">Ma décision</button><button type="button" data-tab="team" aria-pressed="${tab==='team'}">Mon équipe</button></div>`;
-  const kk=pk(st),soloTabs=solo?`<div class="seg" style="margin-bottom:10px">${['F','R','X','K'].map(r=>{const dn=kk&&decOf(kk)[r]&&st.dec[kk]&&st.dec[kk][t.id]&&st.dec[kk][t.id][r]!=null;return`<button type="button" data-solo="${r}" aria-pressed="${pR===r}" style="flex:1;min-height:44px;font-weight:800;border:0;background:${pR===r?RCOL[r]:'transparent'};color:${pR===r?'#0a1120':'var(--ink)'}">${r}${dn?' ✓':kk&&decOf(kk)[r]?' •':''}</button>`}).join('')}</div><p class="hint" style="margin:-4px 0 10px">Tu es seul dans ton équipe : tu tiens les 4 postes. Passe de l’un à l’autre ici.</p>`:'';
-  const hd=soloTabs+`<div class="me" style="--c:${RCOL[pR]}"><div class="k">${esc(t.name)} · ${esc(PHN[st.phase]||'')}${st.days.length&&!['teams','AO','T','CAP','Y'].includes(st.phase)?' · journée '+(st.d+1):''}</div><div class="nm">${ROLES[pR]}</div></div>`;
+  const kk=pk(st),soloTabs=solo?`<div class="seg" style="margin-bottom:10px">${['F','R','X','K'].map(r=>{const dn=kk&&decOf(kk)[r]&&st.dec[kk]&&st.dec[kk][t.id]&&st.dec[kk][t.id][r]!=null;const nd=kk&&!decOf(kk)[r];return`<button type="button" data-solo="${r}" ${nd?'disabled title="Rien à décider à cette étape"':''} aria-pressed="${pR===r}" style="${nd?'opacity:.3;':''}flex:1;min-height:44px;font-weight:800;border:0;background:${pR===r?RCOL[r]:'transparent'};color:${pR===r?'#0a1120':'var(--ink)'}">${r}${dn?' ✓':kk&&decOf(kk)[r]?' •':''}</button>`}).join('')}</div><p class="hint" style="margin:-4px 0 10px">Tu es seul dans ton équipe : tu tiens les 4 postes. Passe de l’un à l’autre ici.</p>`:'';
+  const hd=soloTabs+`<div class="me" style="--c:${RCOL[pR]}"><div class="k">${esc(t.name)} · ${esc(PHN[st.phase]||'')}${st.days.length&&!['teams','AO','T','CAP','Y'].includes(st.phase)?' · journée '+(st.d+1):''}</div><div class="nm">${ROLES[pR]} · ${RJOB[pR].n}</div><p class="hint" style="margin:4px 0 0">${RJOB[pR].j}</p></div>`;
   if(tab==='team'){el.innerHTML=`<div class="card">${tabs}${hd}${dashHTML(st,t,true)}</div>`;return}
   const v=st.view[t.id],k=pk(st);let body='';
   const obj=OBJ[pR].find(o=>o.k===p.obj),objB=obj?`<details ${showObj?'open':''} id="objD"><summary>Mon objectif secret</summary><p class="hint">${esc(obj.n)} Garde-le pour toi : il sera révélé au bilan annuel.</p></details>`:'';
   if(k&&decOf(k)[pR]){const D=decOf(k)[pR],cur=st.dec[k]&&st.dec[k][t.id]&&st.dec[k][t.id][pR],sel=draft!=null?draft:cur!=null?cur:prevChoice(st,k,t,pR),el2=Math.round((Date.now()-(st.t0||Date.now()))/1000);
-   body=`${gaugeHTML(st,t,v)}<p class="q">${esc(D.q)}</p><p class="hint">${ctx(st,t,pR,k)}</p><div class="opts${D.grid?' grid':''}">${D.o.map((o,i)=>`<button type="button" data-op="${i}" aria-pressed="${sel===i}">${esc(optL(D,i))}${i===D.d?'<small>défaut</small>':''}</button>`).join('')}</div>
+   body=`${STEP[k[0]==="T"?"T":k==="CAP"?"CAP":k==="AO"?"AO":k[0]]?`<div class="stepb">${STEP[k[0]==="T"?"T":k==="CAP"?"CAP":k==="AO"?"AO":k[0]]}<br><small>1. Lis la question · 2. Choisis · 3. Valider. Tu peux changer d’avis tant que l’animateur n’a pas avancé.</small></div>`:""}${gaugeHTML(st,t,v)}<p class="q">${esc(D.q)}</p>${PLAIN[D.q]?`<p class="plain">💡 ${esc(PLAIN[D.q])}</p>`:''}${PLAIN[D.q]?`<details class="hint"><summary>Plus de détails</summary>${ctx(st,t,pR,k)}</details>`:`<p class="hint">${ctx(st,t,pR,k)}</p>`}${D.o.length>=8?`<div class="jauge"><b id="jv">${esc(optL(D,sel))}</b><input type="range" id="jr" min="0" max="${D.o.length-1}" step="1" value="${sel}"><div class="jl"><span>${esc(optL(D,0))}</span><span>défaut : ${esc(optL(D,D.d))}</span><span>${esc(optL(D,D.o.length-1))}</span></div></div>`:`<div class="opts${D.grid?' grid':''}">${D.o.map((o,i)=>`<button type="button" data-op="${i}" aria-pressed="${sel===i}">${esc(optL(D,i))}${i===D.d?'<small>défaut</small>':''}</button>`).join('')}</div>`}
    <div class="row"><button class="btn main big2" id="val" type="button">${cur!=null?'Modifier':'Valider'}</button></div>${cur!=null?`<div class="okb">Envoyé : ${esc(optL(D,cur))} ✓</div>`:''}<p class="hint" id="soft">Prends le temps d’en parler avec ton équipe. L’animateur avance quand tout le monde est prêt.</p>`}
   else body=infoPhase(st,t,p,v);
   el.innerHTML=`<div class="card">${tabs}${hd}${body}${objB}</div>`}
@@ -1050,9 +1111,10 @@ function phone(room){
   if(b.id==='tnb'){const n=$('#tnm').value.trim().slice(0,22);if(n)act({type:'tname',name:n});return}
   if(b.id==='jn'){const n=$('#nm').value.trim().slice(0,16);if(!n)return;me.name=n;keep();psend({type:'join',name:n,id:me.id,tok:me.tok});view()}
   else if(b.dataset.tab){tab=b.dataset.tab;lastKey='';view()}
-  else if(b.dataset.solo){soloRole=b.dataset.solo;draft=null;view()}
+  else if(b.dataset.solo){soloRole=b.dataset.solo;draft=null;tab='me';lastKey='';view();scrollTo(0,0)}
   else if(b.dataset.op!==undefined){draft=+b.dataset.op;view()}
-  else if(b.id==='val'){const p=P(),k=pk(st);if(!p||!k)return;const t=st.teams.find(x=>x.id===p.team),i=draft!=null?draft:prevChoice(st,k,t,soloRole||p.role);act({type:'dec',k,i,r:soloRole||undefined});draft=null;buzz(30)}});
+  else if(b.id==='val'){const p=P(),k=pk(st);if(!p||!k)return;const t=st.teams.find(x=>x.id===p.team),i=draft!=null?draft:prevChoice(st,k,t,curR||p.role);act({type:'dec',k,i,r:(soloRole||P().role)!==curR||soloRole?curR:undefined});draft=null;buzz(30)}});
+ document.addEventListener('input',e=>{if(e.target.id==='jr'){draft=+e.target.value;const k=pk(st);const D=k&&decOf(k)[curR];if(D)$('#jv').textContent=optL(D,draft)}});
  document.addEventListener('toggle',e=>{if(e.target.id==='objD')showObj=e.target.open},true);
  playerConnect(room,m=>{if(!m)return;lastSeen=Date.now();
   if((m.type==='full'||m.type==='out')&&m.id===me.id){out=m.type;view();return}
