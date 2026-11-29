@@ -304,20 +304,21 @@ body{background:transparent!important}html{background:#183049}
 .aoc{background:var(--bg2,#0f1419);border:1px solid #1e2d3d;border-top:4px solid var(--k);padding:10px 12px 12px;display:flex;flex-direction:column;gap:6px;margin-top:10px}
 .aogrid .aoc{margin-top:0}
 .aoh{display:flex;justify-content:space-between;font-size:12.5px;color:var(--k);font-weight:600}.aoh b{font:700 12.5px "JetBrains Mono",monospace;color:#fff}
-.aoc h4{margin:0;font-size:17px;line-height:1.2}
+.aoc h4{margin:0;font-size:17px;line-height:1.2;min-height:2.4em;display:flex;align-items:flex-end}
 .aoc img{border-radius:0!important;margin:0!important}
-.aon{display:grid;gap:5px}.aon div{display:grid;grid-template-columns:12px auto 1fr;gap:6px;align-items:baseline;font-size:12.5px}
-.aon i{width:12px;height:12px;align-self:center}.aon b{font-size:12.5px}.aon span{color:var(--tx2,#B8C9D9)}
+.aon{display:grid;gap:7px}.aon div{display:grid;grid-template-columns:12px 1fr;column-gap:8px;row-gap:1px;align-items:center;font-size:12.5px;line-height:1.35}
+.aon i{width:12px;height:12px;grid-row:1}.aon b{font-size:12.5px;grid-row:1;grid-column:2}.aon span{grid-column:2;color:var(--tx2,#B8C9D9)}
+.aox{margin-top:auto;padding-top:6px;display:flex;flex-direction:column;gap:6px}
 .aol{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:12px;padding:12px;background:#151c24;border:1px solid #1e2d3d}
 .aol div{font-size:13.5px}.aol b{display:block;font-size:15px}.aol span{color:var(--tx2,#B8C9D9)}
 .aolc{grid-column:1/-1;display:flex;gap:18px;font-size:13px;color:var(--tx2,#B8C9D9)}.aolc i{display:inline-block;width:11px;height:11px;margin-right:6px;vertical-align:-1px}
-.aork{display:flex;flex-wrap:wrap;gap:6px;margin-top:4px}.aork span{font-size:13px;font-weight:700;padding:3px 8px;border:1px solid var(--c);color:var(--c)}
-.aopr{margin:4px 0 0;font-size:13.5px}
-.aoaf{margin:2px 0;font-size:13px;display:flex;gap:6px;align-items:baseline}.aoaf i{width:10px;height:10px;background:var(--c);flex:none}
-.aosh{font-size:13px}.aosh summary{cursor:pointer;color:var(--acc)}.aosh div{display:flex;justify-content:space-between;padding:2px 0}.aosh .tot{border-top:1px solid #243447;font-weight:700}
-.aoon{display:flex;gap:8px;align-items:center;font-weight:700;font-size:15px;margin-top:4px}.aoon input{width:22px;height:22px}
+.aork{display:flex;flex-wrap:wrap;gap:6px}.aork span{font-size:13px;font-weight:700;padding:3px 8px;border:1px solid var(--c);color:var(--c)}
+.aopr{margin:0;font-size:13.5px}
+.aoaf{margin:0;font-size:13px;display:grid;grid-template-columns:12px 1fr;column-gap:8px;align-items:start;line-height:1.35}.aoaf i{width:12px;height:12px;background:var(--c);margin-top:2px}
+.aosh{font-size:13px}.aosh div span{color:var(--tx2,#B8C9D9)}.aosh div b{font-family:"JetBrains Mono",monospace;white-space:nowrap}.aosh summary{cursor:pointer;color:var(--acc)}.aosh div{display:flex;justify-content:space-between;padding:2px 0}.aosh .tot{border-top:1px solid #243447;font-weight:700}
+.aoon{display:flex;gap:10px;align-items:center;font-weight:700;font-size:15px}.aoon input{width:22px;height:22px}
 .aosl input{width:100%;height:40px;accent-color:var(--acc)}
-.aov{display:flex;justify-content:space-between;font-size:13px;gap:8px}.aov b{font:700 18px "JetBrains Mono",monospace;color:var(--acc)}
+.aov{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;gap:8px;padding:2px 0}.aov span{color:var(--tx2,#B8C9D9)}.aov b{font:700 18px "JetBrains Mono",monospace;color:var(--acc);white-space:nowrap}.aov b.sm{font-size:14px;color:#fff}.aov b.sm.neg{color:var(--neg)}
 .aoobj{display:flex;flex-direction:column;gap:2px;padding:10px 12px;background:#151c24;border-left:3px solid var(--acc);margin:6px 0}
 .aoenv{display:grid;grid-template-columns:auto 1fr auto;gap:8px;align-items:center;font-size:13.5px;margin-top:8px}.aoenv i{height:10px;background:#ffffff1a;overflow:hidden}.aoenv em{display:block;height:100%;background:var(--acc)}.aoenv b{font:700 13px "JetBrains Mono",monospace}
 @media (max-width:900px){.aol{grid-template-columns:1fr 1fr}}
@@ -839,15 +840,15 @@ async function mqSend(m){if(!mq||!mqLive)return;try{mq.publish(mqT(mqRoom,mqRole
 let peer=null,conns=[],hostConn=null,bc=null,queue=[],handler=()=>{},linkFn=null,hostRetry=0;
 const hostId=r=>'powerklock-grand-equilibre-'+r.toLowerCase();
 function setSt(cls,txt){const s=$('#st');s.className='st '+cls;s.innerHTML='<i></i>'+esc(txt)}
-function openBC(room){try{bc=new BroadcastChannel('ge-'+room);bc.onmessage=e=>handler(e.data)}catch(e){}}
-function hostConnect(room,onMsg){handler=onMsg;if(!bc)openBC(room);setSt('loc','Mode local');if(!mq)mqStart(room,'host',x=>onMsg(x,null));
+function openBC(room){if(window.__GE_EMBED){bc={postMessage:m=>{try{parent.postMessage({ge:1,m:JSON.parse(JSON.stringify(m))},'*')}catch(e){}}};addEventListener('message',e=>{if(e.data&&e.data.ge2)handler(e.data.m)});return}try{bc=new BroadcastChannel('ge-'+room);bc.onmessage=e=>handler(e.data)}catch(e){}}
+function hostConnect(room,onMsg){handler=onMsg;if(!bc)openBC(room);setSt('loc','Mode local');if(window.__GE_EMBED){setSt('ok','Partie sur cet écran');return}if(!mq)mqStart(room,'host',x=>onMsg(x,null));
  if(typeof window.Peer!=='function'){const b=$('#netw');if(b)b.hidden=false;return}
  try{peer=new Peer(hostId(room));peer.on('open',()=>{hostRetry=0;setSt('ok','En ligne · salle '+room)});
   peer.on('connection',c=>{c.on('open',()=>{conns.push(c);onMsg({type:'hello'})});c.on('data',x=>onMsg(x,c));c.on('close',()=>{conns=conns.filter(y=>y!==c)});c.on('error',()=>{})});
   peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
   peer.on('error',e=>{if(e.type==='unavailable-id'){hostRetry++;setSt('','Reconnexion de la salle… ('+hostRetry+')');try{peer.destroy()}catch(x){}setTimeout(()=>hostConnect(room,onMsg),hostRetry<20?3000:10000)}else if(e.type!=='peer-unavailable')setSt('loc','Mode local (réseau indisponible) · nouvel essai');})}catch(e){}}
 function hsend(m){mqSend(m);conns.forEach(c=>{try{if(c.open)c.send(m)}catch(e){}});if(bc)bc.postMessage(m)}
-function playerConnect(room,onMsg0){let lastRx=Date.now(),lastTry=0,pc=null,tmr=null;const onMsg=x=>{lastRx=Date.now();onMsg0(x)};handler=onMsg;openBC(room);mqStart(room,'player',x=>{onMsg(x);if(!(hostConn&&hostConn.open))setSt('ok','En ligne (relais) · salle '+room)});
+function playerConnect(room,onMsg0){let lastRx=Date.now(),lastTry=0,pc=null,tmr=null;const onMsg=x=>{lastRx=Date.now();onMsg0(x)};handler=onMsg;openBC(room);if(window.__GE_EMBED){setSt('ok','Partie sur cet écran');return}mqStart(room,'player',x=>{onMsg(x);if(!(hostConn&&hostConn.open))setSt('ok','En ligne (relais) · salle '+room)});
  if(typeof window.Peer!=='function'){setSt('loc','Mode local');return}
  const mk=()=>{try{const pp=new Peer();peer=pp;pp.on('open',()=>{lastTry=0;linkFn()});peer.on('disconnected',()=>{try{peer.reconnect()}catch(e){}});
   peer.on('error',e=>{if(peer!==pp)return;if(e.type==='peer-unavailable'){setSt('','Salle introuvable, nouvel essai…');setTimeout(()=>linkFn(),3000)}else{setSt('','Connexion… ('+e.type+')');if(['network','server-error','socket-error','socket-closed'].includes(e.type))setTimeout(()=>{try{peer.destroy()}catch(x){}mk()},3000)}})}catch(e){}};
@@ -898,7 +899,7 @@ const AOKN={C:'clients',P:'producteurs'};
 const tcolOfId=(st,id)=>{const i=st.teams.findIndex(t=>t.id===id);return['#FFFD82','#FF9EC4','#A0E7FF','#C3A6FF','#9BE564','#FFB86B','#7FDBFF'][i%7]};
 function aoCardHTML(st,kind,i,x){x=x||{};const c=kind==='C'?CONS[i]:PROD[i],S=aoSheet(st,kind,i),mw=kind==='C'?c.mw:(c.w||c.s||c.h);
  return`<div class="aoc ${x.cls||''}" style="--k:${kind==='C'?'#FF9EC4':'#14D3A9'}"><div class="aoh"><span>${kind==='C'?'Client':'Producteur'}</span><b>${N(mw)} MW · ${N(S.v)} MWh</b></div><h4>${esc(c.n)}</h4>${CIMG(c.img,x.h||90)}
- <div class="aon">${NOTEK.map(k=>`<div><i style="background:${NCOL[c.no[k][0]]}"></i><b>${NOTEN[k]}</b><span>${esc(c.no[k][1])}</span></div>`).join('')}</div>${x.extra||''}</div>`}
+ <div class="aon">${NOTEK.map(k=>`<div><i style="background:${NCOL[c.no[k][0]]}"></i><b>${NOTEN[k]}</b><span>${esc(c.no[k][1])}</span></div>`).join('')}</div>${x.extra?`<div class="aox">${x.extra}</div>`:''}</div>`}
 function aoLegend(kind){return`<div class="aol">${NOTEK.map(k=>`<div><b>${NOTEN[k]}</b><span>${esc(NOTED[kind][k])}</span></div>`).join('')}<div class="aolc"><span><i style="background:${NCOL.v}"></i>bon pour toi</span><span><i style="background:${NCOL.o}"></i>moyen</span><span><i style="background:${NCOL.r}"></i>risqué</span></div></div>`}
 const FIXMAX={F:150,R:100,X:100},FIXN={F:'Achat pour tes clients',R:'Vente de ta production',X:'Vente de ta centrale (blocs de pointe)'};
 const fixSum=(L,r)=>(L&&L[r]||[]).reduce((a,x)=>a+x.pct,0);
@@ -999,7 +1000,7 @@ function screen(){
  document.body.classList.add('scr');
  let st=ls.get('geq1');const A='ABCDEFGHJKLMNPQRSTUVWXYZ';
  const fresh=()=>({v:1,ver:0,room:Array.from({length:4},()=>A[Math.floor(Math.random()*A.length)]).join(''),phase:'lobby',fmt:'S3',seed:Math.floor(Math.random()*1e9),players:[],teams:[],days:[],d:0,sub:0,dec:{},V:{},hist:[],ack:{},ban:[],ev:[],clr:null,idInfo:null,view:{},t0:0});
- if(!st||st.v!==1)st=fresh();st.ack=st.ack||{};st.ban=st.ban||[];if(st.phase==='SPOT')st.rev=1;
+ if(!st||st.v!==1)st=fresh();if(window.__GE_ROOM)st.room=window.__GE_ROOM;st.ack=st.ack||{};st.ban=st.ban||[];if(st.phase==='SPOT')st.rev=1;
  const base0=location.origin+location.pathname;let reveal=st.phase==='SPOT'&&st.clr?st.clr.order.length:0,timer=null,lastAdv=0,gmOn=false,ackDirty=false,flipped={},decOpen=false;
  const pub=()=>({type:'state',st:{...st,players:st.players.map(({tok,...p})=>p),ban:undefined,now:Date.now()}});
  const refresh=()=>{st.view={};if(!(st.teams.length&&st.fz))return;let live=null;if(['I','X'].includes(st.phase)){try{live=settleDay(st,st.d,null)}catch(e){}}
@@ -1032,8 +1033,8 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
    const title=A.round===3?`Résultat des enchères ${AOKN[k]}`:`Appel d’offres ${AOKN[k]} · ${A.round===1?'premier tour':'offre finale'}`;
    const rule=k==='C'?'Tu proposes un prix de vente au client. Le moins cher gagne.':'Tu proposes un prix d’achat de sa production. Le plus offrant gagne.';
    let body='';
-   if(A.round<3){body=`<div class="aogrid">${cat.map(ci=>{let ex='';if(A.round===2){const rk=aoRank(st,k,ci);ex=`<div class="aork">${rk.length?rk.map((x,n)=>`<span style="--c:${tcolOfId(st,x.t)}">${n+1}. ${esc(st.teams.find(t=>t.id===x.t).name)}</span>`).join(''):'<span class="mut">Aucune offre</span>'}</div>`}return aoCardHTML(st,k,ci,{extra:ex})}).join('')}</div>`}
-   else{const res=A.res[k]||[];body=`<div class="scroll"><table><tr><th class="w">Carte</th><th class="w">Gagnée par</th><th>Prix</th><th>Marge</th><th class="w">Deuxième</th></tr>${res.map(r=>{const c=k==='C'?CONS[r.c]:PROD[r.c],S=aoSheet(st,k,r.c),tm=st.teams.find(t=>t.id===r.t);return`<tr><td class="w">${esc(c.n)}</td><td class="w"><b style="color:${tcolOfId(st,r.t)}">${esc(tm.name)}</b>${r.how!=='gagné'?' <span class="mut">(d’office)</span>':''}</td><td>${E(S.price(r.m))}</td><td>${r.m.toFixed(2)} €</td><td class="w">${r.sec?`${esc(st.teams.find(t=>t.id===r.sec.t).name)} · ${r.sec.m.toFixed(2)} €`:'—'}</td></tr>`}).join('')}</table></div><p class="hint">Marge en €/MWh. Une équipe sans carte reçoit d’office une carte restante, au prix qu’elle avait proposé ou à la marge normale.</p>`}
+   if(A.round<3){body=`<div class="aogrid">${cat.map(ci=>{let ex='';if(A.round===2){const rk=aoRank(st,k,ci);ex=`<div class="aork">${rk.length?rk.map((x,n)=>`<span style="--c:${tcolOfId(st,x.t)}">${n+1}. ${esc(st.teams.find(t=>t.id===x.t).name)}</span>`).join(''):'<span class="mut" style="border-color:transparent;padding-left:0">Aucune offre</span>'}</div>`}return aoCardHTML(st,k,ci,{extra:ex})}).join('')}</div>`}
+   else{const res=A.res[k]||[];body=`<div class="scroll"><table><tr><th class="w">Carte</th><th class="w">Gagnée par</th><th>Prix</th><th>Marge</th><th class="w">Deuxième</th></tr>${res.map(r=>{const c=k==='C'?CONS[r.c]:PROD[r.c],S=aoSheet(st,k,r.c),tm=st.teams.find(t=>t.id===r.t);return`<tr><td class="w">${esc(c.n)}</td><td class="w"><b style="color:${tcolOfId(st,r.t)}">${esc(tm.name)}</b>${r.how!=='gagné'?' <span class="mut">(d’office)</span>':''}</td><td>${E(S.price(r.m))}</td><td>${r.m.toFixed(2).replace('.',',')} €</td><td class="w">${r.sec?`${esc(st.teams.find(t=>t.id===r.sec.t).name)} · ${r.sec.m.toFixed(2).replace('.',',')} €`:'—'}</td></tr>`}).join('')}</table></div><p class="hint">Marge en €/MWh. Une équipe sans carte reçoit d’office une carte restante, au prix qu’elle avait proposé ou à la marge normale.</p>`}
    el.innerHTML=banner+`<h2>${title}</h2><div class="say">${rule} Deux ${AOKN[k]} au plus par équipe, et chacun en aura au moins un. ${A.round===1?'Chaque équipe fait ses offres en secret sur son portable.':A.round===2?'Le classement du premier tour est affiché, sans les prix. Seules les équipes qui ont fait une offre au premier tour peuvent la modifier.':''}</div>
    ${A.round<3?aoLegend(k):''}${body}${A.round<3?`<p class="hint">${sent}/${hum.length} équipe${hum.length>1?'s ont':' a'} envoyé ${hum.length>1?'leurs':'ses'} offres. Les robots ont joué.</p>`:''}`;return}
   if(st.phase==='teams'){el.innerHTML=banner+`<h2>Vos périmètres d’équilibre</h2>${aoRes()}<p class="mut">Les lots sont attribués. Les objectifs personnels sont secrets : ils sont sur vos portables. Écrans d’équipe : ${st.teams.filter(t=>!t.style).map(t=>`${esc(t.name)} → <span class="mono">?r=${st.room}&t=${t.id.slice(1)}</span>`).join(' · ')}</p><div class="cols">${st.teams.map(t=>{const m=memb(st,t.id);return`<div class="tbox"><b>${esc(t.name)}</b>${t.style?` <span class="mut">robot, stratégie ${STYLE[t.style].d}</span>`:''}<div class="chips">${['F','R','X','K'].map(r=>m[r]?`<span class="chip"><span class="tag" style="background:${RCOL[r]}">${RIMG(r)}</span>${esc(m[r].name)}</span>`:'').join('')}</div>${teamCards(t,1)}</div>`}).join('')}</div>
@@ -1247,7 +1248,7 @@ function phone(room){
   const kk=pk(st),soloTabs=solo?`<div class="seg" style="margin-bottom:10px">${['F','R','X','K'].map(r=>{const dn=kk&&decOf(kk)[r]&&st.dec[kk]&&st.dec[kk][t.id]&&st.dec[kk][t.id][r]!=null;const nd=kk&&!decOf(kk)[r];return`<button type="button" data-solo="${r}" ${nd?'disabled title="Rien à décider à cette étape"':''} aria-pressed="${pR===r}" style="${nd?'opacity:.3;':''}flex:1;min-height:44px;font-weight:800;border:0;background:${pR===r?RCOL[r]:'transparent'};color:${pR===r?'#0a1120':'var(--ink)'}">${r}${dn?' ✓':kk&&decOf(kk)[r]?' •':''}</button>`}).join('')}</div><p class="hint" style="margin:-4px 0 10px">Tu es seul dans ton équipe : tu tiens les 4 postes. Passe de l’un à l’autre ici.</p>`:'';
   const hd=soloTabs+`<div class="me" style="--c:${RCOL[pR]}"><div class="k">${esc(t.name)} · ${esc(PHN[st.phase]||'')}${st.days.length&&!['teams','AO','T','CAP','Y'].includes(st.phase)?' · journée '+(st.d+1):''}</div><div class="nm">${ROLES[pR]} · ${RJOB[pR].n}</div><p class="hint" style="margin:4px 0 0">${RJOB[pR].j}</p></div>`;
   if(st.phase==='AO'&&st.ao){const A=st.ao,kd=A.kind,cat=aoCat(st,kd),ob=st.tobj[t.id],key=kd+A.round;
-   if(A.round===3){const mine=(A.res[kd]||[]).filter(r=>r.t===t.id);el.innerHTML=`<div class="card"><h2>Tes ${AOKN[kd]}</h2>${mine.length?mine.map(r=>aoCardHTML(st,kd,r.c,{h:70,extra:`<p class="aopr">${r.how==='gagné'?'Gagné':'Attribué d’office'} · prix ${E(aoSheet(st,kd,r.c).price(r.m))} · marge ${r.m.toFixed(2)} €/MWh</p>`})).join(''):'<p class="hint">Aucune carte.</p>'}<p class="hint">Regarde le grand écran.</p></div>`;return}
+   if(A.round===3){const mine=(A.res[kd]||[]).filter(r=>r.t===t.id);el.innerHTML=`<div class="card"><h2>Tes ${AOKN[kd]}</h2>${mine.length?mine.map(r=>aoCardHTML(st,kd,r.c,{h:70,extra:`<p class="aopr">${r.how==='gagné'?'Gagné':'Attribué d’office'} · prix ${E(aoSheet(st,kd,r.c).price(r.m))} · marge ${r.m.toFixed(2).replace('.',',')} €/MWh</p>`})).join(''):'<p class="hint">Aucune carte.</p>'}<p class="hint">Regarde le grand écran.</p></div>`;return}
    const sent=A.off[kd][A.round][t.id];if(!aoDraft[key]){aoDraft[key]={};const src=sent||(A.round===2?A.off[kd][1][t.id]:null)||{};Object.entries(src).forEach(([i,v])=>aoDraft[key][i]=v)}
    const D=aoDraft[key],list=A.round===2?cat.filter(i=>(A.off[kd][1][t.id]||{})[i]!=null):cat;
    const used=aoUsed(st,t,kd,D),prevT=Object.entries(D).reduce((a,[i,m])=>a+(m!=null?m*aoSheet(st,kd,+i).v:0),0);
@@ -1256,7 +1257,7 @@ function phone(room){
     return aoCardHTML(st,kd,i,{h:70,extra:`${aff?`<p class="aoaf" style="--c:${NCOL[aff[0]]}"><i></i>${esc(aff[1])}</p>`:''}${rk?`<p class="aopr">Après le premier tour : <b>${rk}${rk===1?'er':'e'}</b> sur ${aoRank(st,kd,i).length}</p>`:''}
      <details class="aosh"><summary>Fiche de prix</summary>${S.L.map(([l,v])=>`<div><span>${esc(l)}</span><b>${(v>0&&l!=='Prix du marché'?'+':'')+v} €</b></div>`).join('')}<div class="tot"><span>Prix de base</span><b>${S.base} €</b></div><div><span>${kd==='C'?'Prix maximum accepté par le client':'Prix minimum demandé par le producteur'}</span><b>${S.lim} €</b></div></details>
      <label class="aoon"><input type="checkbox" data-aoon="${i}" ${on?'checked':''} ${A.round===2?'disabled':''}> Je fais une offre</label>
-     <div class="aosl" ${on?'':'hidden'}><div class="aov"><span>Ta marge</span><b id="aom${i}">${m.toFixed(2)} €/MWh</b></div><input type="range" data-aom="${i}" min="${(S.nm-6).toFixed(2)}" max="${(S.nm+6).toFixed(2)}" step="0.05" value="${m}"><div class="aov"><span>Marge normale : ${S.nm} €</span><span id="aop${i}" class="${bad?'neg':''}">${kd==='C'?'Prix de vente':'Prix d’achat'} ${pr.toFixed(2)} € · prévu ${KE(m*S.v)}</span></div></div>`})}).join('');
+     <div class="aosl" ${on?'':'hidden'}><div class="aov"><span>Ta marge</span><b id="aom${i}">${m.toFixed(2).replace('.',',')} €/MWh</b></div><input type="range" data-aom="${i}" min="${(S.nm-6).toFixed(2)}" max="${(S.nm+6).toFixed(2)}" step="0.05" value="${m}"><div class="aov"><span>Marge normale</span><b class="sm">${S.nm.toFixed(2).replace('.',',')} €</b></div><div class="aov"><span>${kd==='C'?'Prix de vente':'Prix d’achat'}</span><b class="sm ${bad?'neg':''}" id="aop${i}">${pr.toFixed(2).replace('.',',')} €</b></div><div class="aov"><span>Résultat prévu</span><b class="sm" id="aoq${i}">${KE(m*S.v)}</b></div></div>`})}).join('');
    el.innerHTML=`<div class="card"><div class="stepb">Appel d’offres ${AOKN[kd]} · ${A.round===1?'premier tour':'offre finale'}<br><small>${kd==='C'?'Tu proposes un prix de vente : le moins cher gagne.':'Tu proposes un prix d’achat de la production : le plus offrant gagne.'} Deux cartes au plus. Ton prix = prix de base de la fiche ${kd==='C'?'+':'−'} ta marge.</small></div>
    <div class="aoobj"><b>Ton objectif secret · ${TOBJ[ob.k].n}</b><span>${esc(objTxt)}</span></div>
    <div class="aoenv"><span>Enveloppe de remise</span><i><em id="aoe" style="width:${Math.min(100,Math.round(100*used/Math.max(1,ob.env)))}%;${used>ob.env?'background:var(--neg)':''}"></em></i><b id="aoet">${KE(used)} / ${KE(ob.env)}</b></div>
@@ -1307,7 +1308,7 @@ function phone(room){
   else if(b.id==='val'){const p=P(),k=pk(st);if(!p||!k)return;const t=st.teams.find(x=>x.id===p.team),i=draft!=null?draft:prevChoice(st,k,t,curR||p.role);act({type:'dec',k,i,r:(soloRole||P().role)!==curR||soloRole?curR:undefined});draft=null;buzz(30)}});
  const aoRefresh=()=>{const A=st&&st.ao;if(!A)return;const p=P(),t=st.teams.find(x=>x.id===p.team),kd=A.kind,D=aoDraft[kd+A.round]||{},ob=st.tobj[t.id],used=aoUsed(st,t,kd,D),pv=Object.entries(D).reduce((a,[i,m])=>a+(m!=null?m*aoSheet(st,kd,+i).v:0),0);const e=$('#aoe');if(e){e.style.width=Math.min(100,Math.round(100*used/Math.max(1,ob.env)))+'%';e.style.background=used>ob.env?'var(--neg)':''}const et=$('#aoet');if(et)et.textContent=KE(used)+' / '+KE(ob.env);const pt=$('#aopt');if(pt)pt.textContent=KE(pv);const b=$('#aosend');if(b)b.disabled=used>ob.env};
  document.addEventListener('change',e=>{const i=e.target.dataset&&e.target.dataset.aoon;if(i==null||!st||!st.ao)return;const A=st.ao,D=aoDraft[A.kind+A.round]=aoDraft[A.kind+A.round]||{};D[i]=e.target.checked?aoSheet(st,A.kind,+i).nm:null;if(!e.target.checked)delete D[i];lastKey='';view()});
- document.addEventListener('input',e=>{const i=e.target.dataset&&e.target.dataset.aom;if(i!=null&&st&&st.ao){const A=st.ao,S=aoSheet(st,A.kind,+i),m=Math.round(+e.target.value*100)/100,D=aoDraft[A.kind+A.round]=aoDraft[A.kind+A.round]||{};if(D[i]==null)return;D[i]=m;$('#aom'+i).textContent=m.toFixed(2)+' €/MWh';const pr=S.price(m),bad=A.kind==='C'?pr>S.lim:pr<S.lim,q=$('#aop'+i);q.textContent=(A.kind==='C'?'Prix de vente ':'Prix d’achat ')+pr.toFixed(2)+' € · prévu '+KE(m*S.v);q.className=bad?'neg':'';aoRefresh();return}});
+ document.addEventListener('input',e=>{const i=e.target.dataset&&e.target.dataset.aom;if(i!=null&&st&&st.ao){const A=st.ao,S=aoSheet(st,A.kind,+i),m=Math.round(+e.target.value*100)/100,D=aoDraft[A.kind+A.round]=aoDraft[A.kind+A.round]||{};if(D[i]==null)return;D[i]=m;$('#aom'+i).textContent=m.toFixed(2).replace('.',',')+' €/MWh';const pr=S.price(m),bad=A.kind==='C'?pr>S.lim:pr<S.lim,q=$('#aop'+i);q.textContent=pr.toFixed(2).replace('.',',')+' €';q.className='sm'+(bad?' neg':'');$('#aoq'+i).textContent=KE(m*S.v);aoRefresh();return}});
  document.addEventListener('input',e=>{if(e.target.id==='jr'){draft=+e.target.value;const k=pk(st);const D=k&&decOf(k)[curR];if(D)$('#jv').textContent=optL(D,draft)}});
  document.addEventListener('toggle',e=>{if(e.target.id==='objD')showObj=e.target.open},true);
  playerConnect(room,m=>{if(!m)return;lastSeen=Date.now();
@@ -1322,7 +1323,7 @@ function phone(room){
  view()}
 
 /* ---------- accueil ---------- */
-const q=new URLSearchParams(location.search),r=(q.get('r')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),ti=parseInt(q.get('t')||'0',10);
+const q=new URLSearchParams(window.__GE_Q||location.search),r=(q.get('r')||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4),ti=parseInt(q.get('t')||'0',10);
 if(q.has('anim'))screen();
 else if(r.length===4&&ti>0)teamScreen(r,ti);
 else if(r.length===4)phone(r);
