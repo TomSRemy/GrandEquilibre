@@ -351,6 +351,53 @@ body{background:transparent!important}html{background:#183049}
 @media (max-width:900px){.aol{grid-template-columns:1fr 1fr}}
 .plain{margin:6px 0 8px;padding:10px 12px;border-radius:10px;background:#fff3c4;color:#2b2410;font-size:15.5px;line-height:1.4}
 .ac .back{background:url(cartes/dos.jpg) center/cover,#17243b}
+/* --- day-ahead : enchère en direct (style PowerKlock : rectangles plats, sans arrondi) --- */
+.da{margin-top:4px}
+.da-lead{display:flex;justify-content:space-between;align-items:flex-end;gap:24px}
+.da-lead b{font:800 clamp(20px,2vw,28px)/1.15 Inter,sans-serif;color:#fff}
+.da-lead p{margin:4px 0 0;color:#B8C9D9;font-size:clamp(15px,1.25vw,18px);max-width:72ch;line-height:1.35}
+.da-cnt{flex:none;text-align:right;border-left:3px solid #1e2d3d;padding:2px 0 2px 16px}
+.da-cnt b{display:block;font:700 clamp(30px,3vw,44px)/1 "JetBrains Mono",monospace;color:#fff;white-space:nowrap}
+.da-cnt.ok b{color:#14D3A9}
+.da-cnt span{font-size:14px;color:#7A93AB}
+.da-fig{position:relative;height:clamp(300px,44vh,520px);margin-top:10px;background:#0f1419;border:1px solid #1e2d3d}
+.da.fin .da-fig{height:clamp(280px,39vh,520px)}
+.da-fig svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.da-note{margin:6px 0 0;font-size:13.5px;color:#7A93AB}
+.da-out{display:grid;gap:10px;margin-top:10px}
+.da-box{background:#0f1419;border:1px solid #1e2d3d;padding:10px 16px 12px}
+.da-box h4{margin:0 0 4px;font:700 17px Inter,sans-serif;color:#fff}
+.da-box p{margin:0;font-size:16.5px;line-height:1.4;color:#E6EDF3}
+.da-res{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:8px}
+.da-res>div{border-left:5px solid var(--c);padding:6px 10px;background:#0a0e13}
+.da-res strong{display:block;font-size:15.5px;color:var(--c)}
+.da-res span{font-size:14.5px;line-height:1.4;color:#B8C9D9}
+.da em,.daq em,.daq-mine em{font-style:normal;font-weight:700}.da em.m,.daq-mine em.m{white-space:nowrap}
+.da em.pos,.daq-mine em.pos{color:#14D3A9}.da em.neg,.daq em.neg,.daq-mine em.neg{color:var(--neg)}
+@media(max-width:900px){.da-lead{flex-direction:column;align-items:flex-start}.da-cnt{text-align:left}}
+.daq{background:#0f1419;border:1px solid #1e2d3d;padding:16px;margin-top:10px;color:#E6EDF3}
+.daq h1{font:800 23px/1.18 Inter,sans-serif;margin:0;color:#fff}
+.daq-ex{margin:8px 0 0;font-size:16px;line-height:1.4;color:#B8C9D9}
+.daq-as{margin-top:14px;padding:10px 12px;background:#0a0e13;border:1px solid #1e2d3d;border-left:4px solid #14D3A9}
+.daq-as b{display:block;font-size:17px}.daq-as small{display:block;font-size:14px;line-height:1.35;color:#7A93AB;margin-top:2px}
+.daq-k{margin-top:16px;text-align:center}
+.daq-k>b{display:block;font:700 54px/1 "JetBrains Mono",monospace;color:#fff}
+.daq-k>span{display:block;margin-top:6px;min-height:21px;font-size:15px;color:#7A93AB}.daq-k>span em{font-weight:600}
+.daq-r{position:relative;margin-top:8px;height:44px}
+.daq-r i{position:absolute;top:0;bottom:0;width:2px;margin-left:-1px;background:#fff;pointer-events:none}
+.daq-r input{position:absolute;inset:0;width:100%;height:44px;margin:0;padding:0;background:none;-webkit-appearance:none;appearance:none;cursor:pointer}
+.daq-r input::-webkit-slider-runnable-track{height:8px;background:#1e2d3d}
+.daq-r input::-moz-range-track{height:8px;background:#1e2d3d}
+.daq-r input::-webkit-slider-thumb{-webkit-appearance:none;width:28px;height:28px;margin-top:-10px;background:#14D3A9;border:3px solid #0a0e13;border-radius:0}
+.daq-r input::-moz-range-thumb{box-sizing:border-box;width:28px;height:28px;background:#14D3A9;border:3px solid #0a0e13;border-radius:0}
+.daq-sc{position:relative;height:18px;font:500 13px "JetBrains Mono",monospace;color:#7A93AB}
+.daq-sc span{position:absolute;top:0;white-space:nowrap}.daq-sc span:first-child{left:0}.daq-sc span:last-child{right:0}
+.daq-sc span:nth-child(2){transform:translateX(-50%);color:#E6EDF3}
+.daq-hint{margin:16px 0 0;padding:10px 12px;border-left:4px solid #F79A3E;background:#0a0e13;font-size:15px;line-height:1.4;color:#B8C9D9}
+.daq-go{margin-top:16px;width:100%;min-height:62px;border:0;border-radius:0;background:#14D3A9;color:#0a0e13;font:800 21px Inter,sans-serif;cursor:pointer}
+.daq-cov{margin:0 0 10px;padding:8px 10px;background:#0a0e13;border-left:4px solid #14D3A9;font-size:14.5px;line-height:1.35;color:#B8C9D9}
+.daq-ok{margin-top:10px;padding:10px;text-align:center;font-weight:700;color:#14D3A9;border:1px solid #14D3A9}
+.daq-mine{margin:10px 0 0;padding:10px 12px;border-left:4px solid #14D3A9;background:#0f1419;font-size:16px;line-height:1.4;color:#E6EDF3}
 
 /* v4 : ergonomie */
 @media(min-width:1000px){.screen>aside{position:sticky;top:8px}}
@@ -549,6 +596,8 @@ function robots(sc,st){const kS=st?Math.max(1,st.teams.filter(t=>!t.style).lengt
 const ROBRES=[{id:'rr1',src:'r6',mw:200,p:30},{id:'rr2',src:'r6',mw:200,p:45},{id:'rr3',src:'r5',mw:200,p:60,ded:1},{id:'rr4',src:'r7',mw:200,p:80,ded:1},{id:'rr5',src:'r7',mw:200,p:95,ded:1}];
 /* ---------- état d’une équipe ---------- */
 const SCd=(st,d)=>DAYS[st.days[d]];
+/* prix maximal qu’une équipe peut demander pour sa centrale au day-ahead (borne du curseur) */
+const xpMax=fc=>Math.min(PEC,Math.max(250,Math.ceil(fc*2/50)*50));
 const flexCost=(fl,sc)=>fl.ty==='tac'?g(sc,.40,6):fl.ty==='bat'?55:180;
 function dealCards(st,seed){/* tirage équilibré : cartes différentes d’une équipe à l’autre */
  const R=rng(seed),sh=a=>a.map(x=>[R(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
@@ -615,7 +664,10 @@ function clear(of,D){const o=of.map(x=>({...x})).sort((a,b)=>a.bid-b.bid||(a.rob
 function nomin(st,t,d,auto){const B=base(st,t,d),f=FMT[st.fmt],on=f.unlock[d]&&f.unlock[d].res,a=(auto===t.id||auto==='__all'||(auto==='__hum'&&!t.style));
  const fF=on?dv(st,'R'+d,t,'F',a).v:0,fR=on?dv(st,'R'+d,t,'R',a).v:0,sec=on?dv(st,'R'+d,t,'K',a).v:0;
  const bf=dv(st,'D'+d,t,'F',a).v,floor=dv(st,'D'+d,t,'R',a).v,mk=dv(st,'D'+d,t,'X',a).v,opt=dv(st,'D'+d,t,'K',a).v;
- const C=Math.round(B.C*(1+fF)*bf)+sec,Rn=Math.round(B.R*(1+fR)),bid=mk>0?Math.round(B.fc*mk):B.fc,wh=mk>0?0:1;return{fF,fR,B,C,Rn,floor,bid,wh,opt,sec,bf}}
+ /* offre explicite de la centrale (prix choisi sur le portable, st.dec['D'+d][équipe].XP) : elle remplace les anciens choix « coût, coût + 30 %, double » ;
+    sans offre envoyée ou en pilote automatique : la centrale est offerte à son coût */
+ const xo=!a&&!t.style&&st.dec['D'+d]&&st.dec['D'+d][t.id],xp=xo&&xo.X!=null&&typeof xo.XP==='number'&&isFinite(xo.XP)?clamp(Math.round(xo.XP),0,xpMax(B.fc)):null;
+ const C=Math.round(B.C*(1+fF)*bf)+sec,Rn=Math.round(B.R*(1+fR)),bid=xp!=null?xp:mk>0?Math.round(B.fc*mk):B.fc,wh=xp!=null?0:mk>0?0:1;return{fF,fR,B,C,Rn,floor,bid,wh,opt,sec,bf}}
 function supply(st,d,auto,rc,cost,costTeam){const sc=SCd(st,d),wd=rc?rc.wd:{};
  const rb=robots(sc,st).map(r=>({...r,mw:Math.max(0,r.mw-(wd[r.id]||0))}));const tm=[];
  st.teams.forEach(t=>{const n=nomin(st,t,d,auto),res=rc&&rc.acc[t.id]||0;
@@ -1082,6 +1134,77 @@ const FIXMAX={F:150,R:100,X:100},FIXN={F:'Achat pour tes clients',R:'Vente de ta
 const fixSum=(L,r)=>(L&&L[r]||[]).reduce((a,x)=>a+x.pct,0);
 const fixAvg=(L,r)=>{const a=(L&&L[r]||[]);const s=a.reduce((q,x)=>q+x.pct,0);return s?a.reduce((q,x)=>q+x.pct*x.px,0)/s:0};
 const teamPx=(st,t,r,px)=>Math.round(st.calT[t.id][r][0]*px/st.cal[0]);
+/* ---------- day-ahead : enchère en direct (merit order en blocs plats) ---------- */
+/* mots simples pour chaque type de centrale pilotable */
+const FXW={tac:{N:'Ta turbine',il:'Elle',q:'À quel prix ta turbine accepte de s’allumer demain ?',off:'elle reste éteinte',ex:'En dessous de ce prix, elle reste éteinte. Au-dessus, elle vend au prix de la dernière centrale allumée.',cost:'la faire tourner coûte'},
+ bat:{N:'Ta batterie',il:'Elle',q:'À quel prix ta batterie accepte de livrer son électricité demain ?',off:'elle ne livre rien',ex:'En dessous de ce prix, elle ne livre rien. Au-dessus, elle vend au prix de la dernière centrale allumée.',cost:'la faire livrer coûte'},
+ dsr:{N:'Ton client industriel',il:'Il',q:'À quel prix ton client industriel accepte de couper sa consommation demain ?',off:'il continue de consommer',ex:'En dessous de ce prix, il continue de consommer. Au-dessus, il coupe : tu vends cette électricité au prix de la dernière centrale allumée.',cost:'le faire couper coûte'}};
+const fxw=ty=>FXW[ty]||FXW.tac;
+/* petite phrase sous le prix choisi : où il se situe par rapport au coût */
+const daCmp=(v,fc)=>v<fc?'<em class="neg">sous son coût : tu peux vendre à perte</em>':v===fc?'ton prix minimum · égal à son coût':v>fc*1.3+20?'<em class="neg">ton prix minimum · bien au-dessus de son coût</em>':'ton prix minimum · son coût + '+E(v-fc);
+/* libellé du choix X au day-ahead : le prix demandé s’il a été posé */
+const daXLab=(st,k,t,r)=>{const o=k&&k[0]==='D'&&r==='X'&&!t.style&&st.dec[k]&&st.dec[k][t.id];return o&&o.X!=null&&typeof o.XP==='number'?E(nomin(st,t,st.d,null).bid)+' par MWh':null};
+const DAK={win:'ren',sol:'ren',hyd:'ren',nuc:'nuc',coa:'gaz',gas:'gaz',oil:'pte',imp:'pte',dsr:'dsr'},DAF={ren:'#14D3A9',nuc:'#9B6BC4',gaz:'#F79A3E',pte:'#7A93AB',dsr:'#56708A'},
+ DAN={nuc:'Nucléaire',coa:'Charbon',gas:'Gaz',oil:'Fioul',imp:'Imports',dsr:'Clients qui coupent'};
+/* Regroupe l’ordre de mérite du moteur (c.order, déjà trié et servi par clear()) en quelques blocs pour l’affichage.
+   Rien n’est recalculé : les MW et les prix viennent du moteur. Les centrales du pays sont regroupées par famille ;
+   la centrale pilotable de chaque équipe garde son bloc. Après la clôture (o.fin), une famille est coupée en deux :
+   ce qui est allumé (jusqu’à l’offre qui fixe le prix, donc hauteur du dernier bloc allumé = prix du moteur) et ce qui reste éteint. */
+function daBlocks(st,c,o){o=o||{};const en=c.order.filter(e=>e.mw>0&&!(o.hide&&o.hide[e.id])),mi=o.fin?en.findIndex(e=>e.id===c.marg):-1,M={},L=[];
+ en.forEach((e,i)=>{const tx=e.team&&e.id===e.team+'x',key=tx?e.id:e.robot?(DAK[e.t]||'pte'):'ren',on=!o.fin||mi<0||i<=mi,id=(on?'A':'C')+key;
+  let b=M[id];if(!b){b=M[id]={key,on,mw:0,q:0,p:e.bid,team:tx?e.team:null,ty:tx?e.t:null,ns:[],marg:false};L.push(b)}
+  b.mw+=e.mw;b.q+=on&&o.fin?e.q:0;b.p=Math.max(b.p,e.bid);if(o.fin&&e.id===c.marg)b.marg=true;
+  if(e.robot){const n=key==='ren'?'Vent, soleil, barrages':DAN[e.t]||e.n;if(!b.ns.includes(n))b.ns.push(n)}});
+ L.forEach(b=>{b.f=b.team?tcolOfId(st,b.team):DAF[b.key]||'#7A93AB';
+  b.n=b.team?(st.teams.find(t=>t.id===b.team)||{}).name||'?':b.ns.length?b.ns.map((n,i)=>i?n.toLowerCase():n).join(', ').replace(/, ([^,]*)$/,' et $1'):'Parcs des équipes'});
+ return L.map((b,i)=>[b,i]).sort((x,y)=>(x[0].on?0:1)-(y[0].on?0:1)||(x[0].marg?1:0)-(y[0].marg?1:0)||x[0].p-y[0].p||x[1]-y[1]).map(x=>x[0])}
+/* coupe un nom en trois lignes au plus */
+function daWrap(n,mx){const w=String(n).split(' '),l=[''];w.forEach(x=>{const k=l.length-1;if(!l[k])l[k]=x;else if((l[k]+' '+x).length<=mx)l[k]+=' '+x;else l.push(x)});
+ if(l.length>3){l[2]=l.slice(2).join(' ');l.length=3}return l.map(x=>x.length>mx+1?x.slice(0,mx)+'…':x)}
+/* dessin à la taille réelle du conteneur. o : {n: nombre de blocs montrés, fin: prix et demande affichés, P, D} */
+function daDraw(svg,B,o){const W=svg.clientWidth,H=svg.clientHeight;if(!W||!H)return;svg.setAttribute('viewBox',`0 0 ${W} ${H}`);
+ const L=70,R=14,T=50,Bm=92,GAP=4,nb=B.length,fin=!!o.fin,P=o.P;
+ /* texte : style en ligne (la feuille de style générale impose une police et un contour aux textes SVG) */
+ const tx=(x,y,t,a,fill,size,w,mono,halo)=>`<text x="${x}" y="${y}" text-anchor="${a}" style="font:${w} ${size}px ${mono?'\'JetBrains Mono\',monospace':'Inter,sans-serif'};fill:${fill};stroke:${halo?'#0f1419':'none'};stroke-width:${halo?5:0}px;paint-order:stroke">${t}</text>`;
+ if(!nb){svg.innerHTML='';return}
+ /* largeurs : proportionnelles aux MW, avec une largeur minimale pour que les petits blocs restent lisibles */
+ const avail=W-L-R-GAP*(nb-1),MINW=Math.max(40,Math.min(96,avail/nb*.82)),tot=B.reduce((a,b)=>a+b.mw,0);let ws=B.map(b=>b.mw/tot*avail),fx=B.map(()=>false);
+ for(let k=0;k<6;k++){let ch=false;ws.forEach((w,i)=>{if(!fx[i]&&w<MINW){fx[i]=true;ch=true}});if(!ch)break;const nf=fx.filter(Boolean).length,fr=B.reduce((a,b,i)=>a+(fx[i]?0:b.mw),0);ws=B.map((b,i)=>fx[i]?MINW:b.mw/Math.max(1,fr)*(avail-nf*MINW))}
+ /* échelle des prix : calée sur ce qui compte (prix, blocs allumés, offres des équipes) ; un bloc bien plus cher est coupé en haut, son prix reste écrit */
+ const base=Math.max(60,fin?Math.min(P,PEC):0,...B.filter(b=>['ren','nuc','gaz'].includes(b.key)).map(b=>b.p)),ref=Math.max(base,...B.filter(b=>fin&&b.on).map(b=>b.p),...B.filter(b=>b.team&&b.p<=base*2.5).map(b=>b.p)),top=Math.max(ref,...B.map(b=>b.p).filter(p=>p<=ref*1.15)),lo0=Math.min(0,...B.map(b=>b.p));
+ const st0=[10,20,25,50,100,200,250,500].find(s=>(top*1.12-lo0)/s<=6)||500,hi=Math.ceil(top*1.12/st0)*st0,lo=lo0<0?Math.floor(lo0*1.15/st0)*st0:0,Y=p=>T+(hi-Math.max(lo,Math.min(hi,p)))/(hi-lo)*(H-Bm-T),y0=Y(0);
+ let s='',x=L,xd=null;B.forEach((b,i)=>{b.x=x;b.w=ws[i];x+=ws[i]+GAP;if(fin&&b.marg)xd=b.x+Math.min(1,b.q/b.mw)*b.w});
+ if(fin&&xd==null)xd=W-R;const yp=fin?Y(P):null;
+ for(let p=lo;p<=hi;p+=st0)s+=`<line x1="${L}" x2="${W-R}" y1="${Y(p)}" y2="${Y(p)}" stroke="${p===0&&lo<0?'#3A6080':'#1e2d3d'}"/>${fin&&Math.abs(Y(p)-yp)<20?'':tx(L-12,Y(p)+5,N(p),'end','#7A93AB',14,500,1)}`;
+ s+=tx(L-12,T-18,'€/MWh','end','#7A93AB',13,500);
+ if(fin)s+=`<line x1="${L}" x2="${xd}" y1="${yp}" y2="${yp}" stroke="#14D3A9" stroke-width="2"/>`;
+ const fs=MINW<60?12:MINW<76?13:14,cw=fs*.58;
+ B.slice(0,o.n==null?nb:o.n).forEach(b=>{const on=!fin||b.on,cut=b.p>hi,yt=Y(b.p),top2=Math.min(y0,yt),h=Math.max(4,Math.abs(yt-y0)),cx=b.x+b.w/2,pl=N(b.p)+' €',pfs=Math.max(11,Math.min(15,Math.floor((b.w+GAP-8)/(pl.length*.62)))),pw=pl.length*pfs*.62;
+  s+=`<rect x="${b.x}" y="${top2}" width="${b.w}" height="${h}" fill="${b.f}" fill-opacity="${on?(b.team?1:.82):.16}"/>`;
+  if(!on)s+=`<rect x="${b.x+.75}" y="${top2+.75}" width="${Math.max(1,b.w-1.5)}" height="${Math.max(1,h-1.5)}" fill="none" stroke="${b.f}" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  if(cut)s+=`<path d="M${b.x-1} ${T+20}l${b.w+2}-8v7l-${b.w+2} 8z" fill="#0f1419"/>`;
+  /* prix au-dessus du bloc ; s’il toucherait la ligne de prix ou la ligne de demande, il passe dans le bloc ou se décale */
+  let lx=cx,ly=(b.p<0?y0:top2)-9,ins=false;
+  if(fin&&b.x<xd&&ly>yp-8&&ly<yp+22&&!b.marg){if(h>30&&b.p>=0){ly=top2+20;ins=true}else ly=yp-9}
+  if(fin&&b.marg&&Math.abs(xd-cx)<pw/2+12){const l=xd-b.x,r=b.x+b.w-xd;if(Math.max(l,r)>pw+16)lx=l>=r?xd-11-pw/2:xd+11+pw/2;else lx=null}
+  if(lx!=null)s+=tx(lx,ly,pl,'middle',ins?'#0a0e13':on?'#fff':'#9FB3C8',pfs,700,1,!ins);
+  const ln=daWrap(b.n,Math.max(5,Math.floor((b.w+GAP-4)/cw))),col=b.team?b.f:on?'#B8C9D9':'#7A93AB';
+  ln.forEach((t,k)=>{s+=tx(cx,H-Bm+21+k*(fs+3),esc(t),'middle',col,fs,b.team?700:500)});
+  s+=tx(cx,H-Bm+22+ln.length*(fs+3),N(b.mw)+' MW','middle','#7A93AB',12,500,1)});
+ s+=`<line x1="${L}" x2="${W-R}" y1="${H-Bm}" y2="${H-Bm}" stroke="#3A6080"/>`;
+ if(fin){const dl='Demande : '+N(o.D)+' MW',dx=Math.max(L+dl.length*4.2,Math.min(W-R-dl.length*4.2,xd)),pt=E(P),tw=Math.max(56,pt.length*9.4+14);
+  s+=`<rect x="${L-6-tw}" y="${yp-14}" width="${tw}" height="28" fill="#14D3A9"/>`+tx(L-6-tw/2,yp+5,pt,'middle','#0a0e13',15,700,1);
+  s+=`<line x1="${xd}" x2="${xd}" y1="${T-22}" y2="${H-Bm}" stroke="#fff" stroke-width="2"/>`+tx(dx,T-30,dl,'middle','#fff',16,700);
+  s+=`<circle cx="${xd}" cy="${yp}" r="7" fill="#14D3A9" stroke="#0a0e13" stroke-width="3"/>`}
+ svg.innerHTML=s}
+/* une phrase par équipe après la clôture. c = st.clr (résultat du moteur), you = « ta » (portable) */
+function daTeamLine(c,t){const o=c.per[t.id];if(!o||o.ty==null)return'';const W=fxw(o.ty);
+ if(!o.xm)return`${W.N} : rien à vendre aujourd’hui (panne, ou tout est réservé pour RTE).`;
+ if(o.xq>0){const g=o.xq*(c.P-o.fc);return`${W.N} demandait ${E(o.xb)}. ${W.il} vend ${N(o.xq)} MW${o.xq<o.xm?' sur '+N(o.xm):''} à ${E(c.P)} : <em class="m ${g<0?'neg':'pos'}">${KE(g,1)}</em>${g<0?'. C’est moins que son coût ('+E(o.fc)+') : vente à perte.':''}`}
+ return`${W.N} demandait ${E(o.xb)}${o.xb>c.P?', trop cher':', mais la demande était déjà couverte'} : <em class="neg">${W.off}</em>.`}
+/* nom simple de l’offre qui fixe le prix */
+function daMargName(st,c){const e=c.order.find(x=>x.id===c.marg);if(!e)return null;if(e.robot)return DAN[e.t]||e.n;const t=st.teams.find(x=>x.id===e.team),o=c.per[e.team]||{};
+ return e.id===e.team+'x'?fxw(o.ty||e.t).N.replace(/^T(a|on) /,(m,a)=>a==='a'?'la ':'le ')+' de '+(t?t.name:'?'):'les parcs de '+(t?t.name:'?')}
 function curveSVG(st,w,h,teams){const P=(st.live&&st.live.path)||[];if(P.length<2)return`<svg viewBox="0 0 ${w} ${h}" class="lcurve"></svg>`;
  const n=Math.max(P.length,40),lo=Math.min(...P)*0.97,hi=Math.max(...P)*1.03,X=i=>8+i*(w-16)/(n-1),Y=v=>h-18-(v-lo)/(hi-lo||1)*(h-30);
  const d=P.map((v,i)=>(i?'L':'M')+X(i).toFixed(1)+','+Y(v).toFixed(1)).join('');
@@ -1229,11 +1352,13 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
   if(st.phase==='EV'){const U=UL(st,st.d);el.innerHTML=head+`<div class="stats"><div><small>Vent prévu</small><b>${Math.round(sc.wind*100)} %</b></div><div><small>Soleil prévu</small><b>${Math.round(sc.sun*100)} %</b></div><div><small>Gaz</small><b>${sc.gas} €/MWh</b></div><div><small>Produit Mois</small><b>${E(st.mois[st.d])}</b></div></div>
    <div class="dayart" style="background-image:url(cartes/${({A:'day-automne',C:'day-printemps',D:'day-froid',D2:'day-doux',E:'day-crise'})[sc.k]||'dos'}.jpg)"><span>${esc(sc.n)}</span></div>${U.ev?`<h3>Événements sur vos périmètres</h3><div class="cols">${st.teams.map(t=>{const v=st.view[t.id];return`<div class="tbox"><b>${esc(t.name)}</b><div class="evc ${v.ev==='none'?'':'on'}">${CIMG(EVIMG[v.ev]||'ev-rien',90)}<b>${esc(v.evn)}</b>${esc(v.evd)}</div></div>`}).join('')}</div>`:''}<div class="say">${esc(sc.news)} ${U.ev?'Chaque équipe a tiré sa carte du jour : elle change sa position, il faudra en tenir compte.':''}</div>`;return}
   if(st.phase==='R'){const V=st.V[st.d]!=null?st.V[st.d]:Vsug(st,st.d);el.innerHTML=head+`<div class="stats"><div><small>Vent prévu</small><b>${Math.round(sc.wind*100)} %</b></div><div><small>Gaz</small><b>${sc.gas} €/MWh</b></div></div><h3>RTE (l’animateur) : volume de réserve à acheter</h3><div class="seg" style="max-width:640px">${[0,200,400,600,800,1000].map(x=>`<button type="button" data-vol="${x}" aria-pressed="${V===x}">${x} MW</button>`).join('')}</div><p class="hint">Suggestion pour cette journée : ${Vsug(st,st.d)} MW.</p>${ready()}${say('R')}`;return}
-  if(st.phase==='D'){el.innerHTML=head+`<div class="stats"><div><small>Produit Mois</small><b>${E(st.mois[st.d])}</b></div><div><small>Gaz</small><b>${sc.gas} €/MWh</b></div><div><small>Réserves RTE</small><b>${N(st.V[st.d]!=null?st.V[st.d]:Vsug(st,st.d))} MW</b></div></div>${ready()}${say('D')}`;return}
+  if(st.phase==='D'){const hm=humans(st).filter(t=>daOffered(t)),ok=hm.filter(t=>daPosted(t)).length;
+   el.innerHTML=head+`<div class="da"><div class="da-lead"><div><b>Demain, qui va produire ?</b><p>C’est le marché day-ahead : la bourse où l’on vend aujourd’hui l’électricité de demain. Chaque bloc est une centrale. Hauteur : son prix. Largeur : ce qu’elle produit.</p></div>${hm.length?`<div class="da-cnt ${ok>=hm.length?'ok':''}"><b>${ok}/${hm.length}</b><span>équipe${hm.length>1?'s ont':' a'} posé ${hm.length>1?'leur':'son'} offre</span></div>`:''}</div><div class="da-fig"><svg id="dam"></svg></div><p class="da-note">Gaz : ${sc.gas} €/MWh. Une équipe qui n’envoie rien offre sa centrale à son coût. Les petits blocs sont élargis pour rester lisibles.</p></div>${ready()}`;drawDA();return}
   if(st.phase==='SPOT'){const c=st.clr,done=reveal>=c.order.length,mg=c.order.find(o=>o.id===c.marg);
-   el.innerHTML=head+`<div style="display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px;align-items:end"><p class="mut" style="margin:0;font-size:18px">Les offres sont classées de la moins chère à la plus chère.</p><div style="text-align:right"><div class="st">Prix day-ahead</div><div class="big y">${done?E(c.P):'…'}</div></div></div><div class="fig"><svg id="mo"></svg></div>${legend(c.order,st.teams.map(t=>[t.name,tcolOf(st)[t.id]]))}<p class="hint" style="margin-top:2px">Les blocs des équipes sont élargis pour rester lisibles : leur largeur n’est pas à l’échelle.</p>
-   ${done?`<div class="say"><span class="who">C’est <b>${esc(mg?(mg.robot?TN[mg.t]+' (reste du marché)':mg.n):'le plafond')}</b> qui fixe le prix.</span> Tout ce qui est à gauche de la demande est payé ${E(c.P)}/MWh.${c.P<0?' Prix <b>négatif</b> : un parc qui produit paie pour produire et perd son complément de rémunération ; arrêté, il touche une prime.':''}</div>${teamOffers(c)}`:''}`;
-   drawMO($('#mo'),{blocks:c.order,n:reveal,D:c.D,P:c.P,done,k:'a',marg:c.marg,tcol:tcolOf(st)});return}
+   const mn=daMargName(st,c),hm=humans(st).filter(t=>c.per[t.id]&&c.per[t.id].ty!=null);
+   el.innerHTML=head+`<div class="da${done?' fin':''}"><div class="da-lead"><div><b>${done?'Le prix de demain est fixé':'On allume les centrales, de la moins chère à la plus chère'}</b><p>Chaque bloc est une centrale. Hauteur : son prix. Largeur : ce qu’elle produit.</p></div><div class="da-cnt ok"><b>${done?E(c.P):'…'}</b><span>prix day-ahead, par MWh</span></div></div><div class="da-fig"><svg id="dam"></svg></div>
+   ${done?`<div class="da-out"><div class="da-box"><h4>Ce qui s’est passé</h4><p>On allume les centrales de la moins chère à la plus chère, jusqu’à couvrir la demande : ${N(c.D)} MW. ${mn?`La dernière allumée, <b>${esc(mn)}</b> à <b>${E(c.P)}</b>, fixe le prix pour tout le monde.`:`Il n’y a pas assez de centrales : le prix monte au plafond, <b>${E(c.P)}</b>.`}${c.P<0?' Prix négatif : il y a trop d’électricité, produire coûte de l’argent.':''}</p></div>${hm.length?`<div class="da-box"><h4>Et ton équipe ?</h4><div class="da-res">${hm.map(t=>`<div style="--c:${tcolOfId(st,t.id)}"><strong>${esc(t.name)}</strong><span>${daTeamLine(c,t)}</span></div>`).join('')}</div></div>`:''}</div>`:''}</div>`;
+   drawDA();return}
   if(st.phase==='I'){el.innerHTML=head+card('id',cardOf(st,st.d,'id'))+`<div class="stats"><div><small>Le système s’annonce</small><b class="${st.idInfo.X<0?'neg':'pos'}">${st.idInfo.X<0?'court':'long'} ${N(Math.abs(st.idInfo.X))} MW</b></div><div><small>Acheter en intraday</small><b>${E(st.idInfo.pB)}</b></div><div><small>Vendre en intraday</small><b>${E(st.idInfo.pS)}</b></div></div>${ready()}${say('I')}`;flipCards();return}
   if(st.phase==='X'){el.innerHTML=head+card('rt',cardOf(st,st.d,'rt'))+`<div class="stats"><div><small>Réserves en place</small><b>${N(st.clr.rc.got)} MW</b></div><div><small>Day-ahead</small><b>${E(st.clr.P)}</b></div></div>${ready()}${say('X')}`;flipCards();return}
   if(st.phase==='B'){el.innerHTML=head+dayBilan();return}}
@@ -1253,10 +1378,15 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
  function dayBilan(){const h=st.hist[st.d],sc=DAYS[st.days[st.d]],U=UL(st,st.d);
   const lad=`<div class="ladder"><div><small>Produit Mois</small><b>${E(st.mois[st.d])}</b></div><div><small>Day-ahead</small><b>${E(h.P)}</b></div><div><small>Intraday achat</small><b>${E(h.pB)}</b></div><div><small>Intraday vente</small><b>${E(h.pS)}</b></div><div><small>Réserve (€/MW)</small><b>${E(h.rprice)}</b></div><div><small>Prix d’écart</small><b class="y">${E(h.pE)}</b></div></div>`;
   const sys=`<div class="say t">Système ${h.sys<0?'court':'long'} de ${N(Math.abs(h.sys))} MW. ${h.sys<0?(h.short?`Les réserves ne suffisent pas : <b class="neg">délestage de ${N(h.short)} MW</b>, prix d’écart au plafond.`:`RTE active ses réserves : le prix d’écart vaut <b>${E(h.pE)}</b> (${h.pE===Math.round(h.P*1.25+10)?'ici le plancher du jeu : 1,25 fois le day-ahead plus 10 €':'ici, la dernière offre activée'} ; comme sur les plateformes européennes, toutes les activations sont payées à ce prix).`):`Trop d’électricité : le prix d’écart tombe à <b>${E(h.pE)}</b>.`}</div>`;
-  const rm=Object.entries(h.remit||{}).filter(([id,r])=>h.P>r.P0||r.caught).map(([id,r])=>`<b>${tname(id)}</b> ${dv(st,'D'+st.d,st.teams.find(x=>x.id===id),'X',false).i===3?'a offert son actif flexible au double de son coût':'a retenu une partie de son actif flexible hors du day-ahead'}${h.P>r.P0?` et fait monter le prix de ${E(h.P-r.P0)}/MWh`:''} : ${r.caught?'<b class="neg">la CRE ouvre une enquête</b> (sanction révélée au bilan annuel).':'signalé, mais pas d’enquête cette fois.'}`).join('<br>');
+  const rm=Object.entries(h.remit||{}).filter(([id,r])=>h.P>r.P0||r.caught).map(([id,r])=>`<b>${tname(id)}</b> ${(n=>n.wh>0?'a gardé sa centrale hors du day-ahead':`a demandé ${E(n.bid)} pour sa centrale, bien plus que son coût (${E(n.B.fc)})`)(nomin(st,st.teams.find(x=>x.id===id),st.d,null))}${h.P>r.P0?` et fait monter le prix de ${E(h.P-r.P0)}/MWh`:''} : ${r.caught?'<b class="neg">la CRE ouvre une enquête</b> (sanction révélée au bilan annuel).':'signalé, mais pas d’enquête cette fois.'}`).join('<br>');
   const dec=`<details class="dec" id="decD" ${decOpen?'open':''}><summary>Décryptage : d’où viennent les gains et les pertes (k€)</summary><div class="scroll"><table><tr><th class="w">Poste</th>${st.teams.map(t=>`<th>${esc(t.name)}</th>`).join('')}</tr>${h.labs.map(l=>`<tr><td class="w">${esc(l)}</td>${st.teams.map(t=>{const x=(h.per[t.id].parts.find(z=>z[0]===l)||[0,0])[1];return`<td class="${x<0?'neg':x>0?'pos':''}">${Math.abs(x)*(window.DG||1)>=500?(x>0?'+':'−')+N(Math.round(Math.abs(x)*(window.DG||1)/1000)):'·'}</td>`}).join('')}</tr>`).join('')}<tr><td class="w"><b>Total</b></td>${st.teams.map(t=>{const x=h.per[t.id].net;return`<td><b>${(x>0?'+':x<0?'−':'')+N(Math.round(Math.abs(x)*(window.DG||1)/1000))}</b></td>`}).join('')}</tr></table></div></details>`;
   return lad+sys+(rm?`<div class="say">${rm}</div>`:'')+tickets(st,h)+rolesBlock(h)+`<h3>Classement (points = talent ramené à la taille du périmètre)</h3>`+rank(true)+`<div class="say lesson"><b>La leçon de cette journée.</b> ${sc.les}${(()=>{const b=st.teams.slice().sort((x,y)=>h.per[y.id].net-h.per[x.id].net)[0];return b?` <br>Celle qui s’en sort le mieux : <b>${esc(b.name)}</b> (${KE(h.per[b.id].net,1)}).`:''})()}</div>`+dec}
 
+ /* day-ahead : une équipe a-t-elle une centrale à vendre, a-t-elle posé son prix ? */
+ const daOffered=t=>{const B=base(st,t,st.d);return B.fmw-(reserve(st,st.d,null).acc[t.id]||0)>0},daPosted=t=>{const o=st.dec['D'+st.d]&&st.dec['D'+st.d][t.id];return!!(o&&o.X!=null)};
+ function drawDA(){const s=$('#dam');if(!s||!st.fz)return;
+  if(st.phase==='D'){const c=daClear(st,st.d,null),hide={};humans(st).forEach(t=>{if(!daPosted(t))hide[t.id+'x']=1});daDraw(s,daBlocks(st,c,{hide}),{})}
+  else if(st.phase==='SPOT'&&st.clr){const c=st.clr,B=daBlocks(st,c,{fin:1}),done=reveal>=c.order.length;daDraw(s,B,{fin:done,P:c.P,D:c.D,n:done?null:Math.ceil(reveal/Math.max(1,c.order.length)*B.length)})}}
  function teamOffers(c){const tb=c.order.filter(o=>o.team);if(!tb.length)return'';const tc=tcolOf(st);return`<h3>Offres des équipes dans le merit order</h3><div class="offs">${tb.map(o=>`<span style="border-color:${tc[o.team]||'var(--ln)'}"><b>${esc(o.n)}</b>${N(o.mw)} MW à ${E(o.bid)} · <i class="${o.q>0?'pos':'mut'}">${o.q>=o.mw?'retenu':o.q>0?N(o.q)+' MW retenus':'non retenu'}</i></span>`).join('')}</div>`}
  function logPhase(){const k=st.phase+'|'+st.d+'|'+st.sub;if(st._lp===k)return;st._lp=k;const J=st.days.length?`J${(st.d||0)+1} · `:'';
   if(st.phase==='B'&&st.hist[st.d]){const h=st.hist[st.d],best=st.teams.slice().sort((a,b)=>(h.pts[b.id]||0)-(h.pts[a.id]||0))[0];evt(`${J}bilan : écart <b>${E(h.pE)}</b>${h.short?', <b class="neg">délestage</b>':''}${best?`, meilleure équipe <b>${esc(best.name)}</b>`:''}`);return}
@@ -1282,7 +1412,7 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
   $('#side').innerHTML=`<h3 style="margin-top:0">${st.players.length} joueur${st.players.length>1?'s':''}${nd.length?` · ${ok}/${nd.length} ont décidé`:''}</h3>${st.phase!=='lobby'&&nd.length?`<p class="hint">Rien n’avance sans toi : passe quand tu veux. Ceux qui n’ont pas décidé gardent le choix proposé par défaut.</p>`:''}<div class="tick">${st.ev.map(e=>`<div>${e}</div>`).join('')||'<div class="mut">Le fil de la partie s’affiche ici.</div>'}</div>`;
   $('#next').textContent=label();$('#next').disabled=(st.phase==='lobby'&&!st.players.length)||(st.phase==='SPOT'&&reveal<st.clr.order.length);$('#snd').textContent='Son : '+(AU.on?'oui':'non')}
  function gmView(){const el=$('#gmv');el.hidden=!gmOn;if(!gmOn)return;let h='<h3 style="margin-top:0">Coulisses</h3>';const k=pk(st);
-  if(k){h+=`<div class="scroll"><table><tr><th class="w">Équipe</th>${['F','R','X','K'].map(r=>`<th>${r}</th>`).join('')}</tr>${st.teams.map(t=>`<tr><td class="w">${TICON(st,t)}${esc(t.name)}</td>${['F','R','X','K'].map(r=>{const D=decOf(k)[r];if(!D)return'<td class="mut">·</td>';const x=dv(st,k,t,r,false);return`<td>${esc(optL(D,x.i))}</td>`}).join('')}</tr>`).join('')}</table></div>`}
+  if(k){h+=`<div class="scroll"><table><tr><th class="w">Équipe</th>${['F','R','X','K'].map(r=>`<th>${r}</th>`).join('')}</tr>${st.teams.map(t=>`<tr><td class="w">${TICON(st,t)}${esc(t.name)}</td>${['F','R','X','K'].map(r=>{const D=decOf(k)[r];if(!D)return'<td class="mut">·</td>';const x=dv(st,k,t,r,false);return`<td>${esc(daXLab(st,k,t,r)||optL(D,x.i))}</td>`}).join('')}</tr>`).join('')}</table></div>`}
   h+=`<h3>Joueurs</h3>${st.players.map(p=>`<div class="row" style="align-items:center;margin-top:6px"><span style="flex:1">${esc(p.name)}${p.team?' · '+tname(p.team)+' · '+(p.role||'spectateur'):''}</span>${st.phase!=='lobby'&&!p.role?`<button class="btn sm" data-seat="${esc(p.id)}" type="button">Placer</button>`:''}<button class="btn sm" data-del="${esc(p.id)}" type="button">Retirer</button></div>`).join('')}
   <div class="row"><button class="btn sm" id="reset" type="button" style="border-color:var(--neg);color:var(--neg)">Nouvelle salle (efface tout)</button></div>`;el.innerHTML=h}
  document.addEventListener('change',e=>{const j=e.target.dataset&&e.target.dataset.dp;if(j==null||!st||st.phase!=='lobby')return;const fd=FMT[st.fmt].days;st.dayPick=(st.dayPick&&st.dayPick.length===fd.length?st.dayPick:fd).slice();st.dayPick[+j]=e.target.value;save();render()});
@@ -1320,7 +1450,7 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
    case'T':if(st.sub<f.win-1)st.sub++;else if(f.cap)st.phase='CAP';else startDay(0);break;
    case'CAP':startDay(0);break;case'M':st.phase='EV';break;
    case'EV':st.phase=UL(st,st.d).res?'R':'D';break;case'R':st.phase='D';break;
-   case'D':{st.rev=0;const c=daClear(st,st.d,null),per={};Object.entries(c.per).forEach(([id,o])=>per[id]={buy:o.buy,rq:o.rq,xq:o.xq});st.clr={P:c.P,marg:c.marg,D:c.D,rc:c.rc,order:c.order,per};st.phase='SPOT';logPhase();save();play();render();return}
+   case'D':{st.rev=0;const c=daClear(st,st.d,null),per={};Object.entries(c.per).forEach(([id,o])=>{const x=c.order.find(e=>e.id===id+'x');per[id]={buy:o.buy,rq:o.rq,xq:o.xq,xb:o.nm.bid,xm:x?x.mw:0,fc:o.nm.B.fc,ty:o.nm.B.fl.ty}});st.clr={P:c.P,marg:c.marg,D:c.D,rc:c.rc,order:c.order,per};st.phase='SPOT';logPhase();save();play();render();return}
    case'SPOT':{st.phase='I';const ip=idPrices(st,st.d,st.clr);st.idInfo={X:ip.X,pB:ip.pB,pS:ip.pS};snd('flip');break}
    case'I':if(UL(st,st.d).rt){st.phase='X';snd('flip')}else{settleNow();st.phase='B'}break;
    case'X':settleNow();st.phase='B';break;
@@ -1345,8 +1475,11 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
   if(m.type==='bids'){const A=st.ao;if(st.phase!=='AO'||!A||m.kind!==A.kind||+m.round!==A.round||!(A.round<=2||A.round===4))return;const t=st.teams.find(x=>x.id===p.team);if(!t||t.style)return;if(A.round===4&&!aoNeed(st,A.kind).includes(t.id))return;const cat=A.round===4?aoLeft(st,A.kind):aoCat(st,A.kind),o={},r1o=A.off[A.kind][1][t.id]||{};Object.entries(m.o||{}).forEach(([i,v])=>{i=+i;if(!cat.includes(i)||v==null||!isFinite(+v))return;if(A.round===2&&r1o[i]==null)return;const S=aoSheet(st,A.kind,i);o[i]=Math.round(clamp(+v,S.nm-10,S.nm+10)*100)/100});A.off[A.kind][A.round===4?3:A.round][t.id]=o;A.ts=A.ts||{};A.ts[A.kind+A.round+t.id]=Date.now();evt(`<b>${esc(t.name)}</b> a envoyé ses offres`);save();render();return}
   if(m.type==='fix'){if(st.phase!=='T'||!st.live||!st.fixL)return;const t=st.teams.find(x=>x.id===p.team);if(!t||t.style||!st.fixL[t.id])return;const r=m.r;if(!FIXMAX[r])return;if(st.players.some(q=>q.id!==p.id&&q.team===p.team&&q.role===r))return;const L=st.fixL[t.id],left=FIXMAX[r]-fixSum(L,r);const pct=Math.min(left,Math.max(0,+m.pct||0));if(pct<=0)return;const P=st.live.path,px0=P[P.length-1];L[r].push({pct,px:teamPx(st,t,r,px0)});st.live.fx.push({t:t.id,r,i:P.length-1,px0,pct});snd('cash');evt(`<b>${esc(t.name)}</b> fixe ${pct} % (${FIXN[r].toLowerCase()}) à <b>${E(teamPx(st,t,r,px0))}</b>`);save();render();return}
   if(m.type==='tname'){const t=st.teams.find(x=>x.id===p.team);const n=String(m.name||'').replace(/[<>]/g,'').trim().slice(0,22);if(t&&!t.style&&n&&['lobby','AO','teams'].includes(st.phase)&&!st.teams.some(x=>x!==t&&x.name.toLowerCase()===n.toLowerCase())){t.name=n;evt(`L’équipe s’appelle <b>${esc(n)}</b>`);save();render()}return}
-  if(m.type==='dec'){const k=pk(st);if(!k||m.k!==k||!p.team||!p.role)return;const t=st.teams.find(x=>x.id===p.team);if(!t||t.style)return;const ro=(m.r&&ROLES[m.r]&&!st.players.some(q=>q.id!==p.id&&q.team===p.team&&q.role===m.r))?m.r:p.role;const D=decOf(k)[ro];if(!D)return;const i=Math.round(+m.i);if(!(i>=0&&i<D.o.length))return;
-   st.dec[k]=st.dec[k]||{};st.dec[k][t.id]=st.dec[k][t.id]||{};st.dec[k][t.id][ro]=i;save();render()}}
+  if(m.type==='dec'){const k=pk(st);if(!k||m.k!==k||!p.team||!p.role)return;const t=st.teams.find(x=>x.id===p.team);if(!t||t.style)return;const ro=(m.r&&ROLES[m.r]&&!st.players.some(q=>q.id!==p.id&&q.team===p.team&&q.role===m.r))?m.r:p.role;const D=decOf(k)[ro];if(!D)return;if(m.r==='X'&&ro!=='X')return;const i=Math.round(+m.i);if(!(i>=0&&i<D.o.length))return;
+   st.dec[k]=st.dec[k]||{};st.dec[k][t.id]=st.dec[k][t.id]||{};
+   /* day-ahead, rôle X : le portable envoie le prix demandé pour la centrale (m.p) ; l’hôte le borne entre 0 et xpMax(coût) */
+   if(k[0]==='D'&&ro==='X'){const o=st.dec[k][t.id];if(m.p!=null&&isFinite(+m.p)){o.XP=clamp(Math.round(+m.p),0,xpMax(base(st,t,st.d).fc));o.X=0}else{delete o.XP;o.X=i}}
+   else st.dec[k][t.id][ro]=i;save();render()}}
  document.addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;t.blur();
   if(t.id==='next')advance();else if(t.id==='save'||t.id==='save2')download();
   else if(t.id==='snd'){AU.on=!AU.on;side()}else if(t.id==='gm'){gmOn=!gmOn;gmView()}
@@ -1363,7 +1496,7 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
  document.addEventListener('toggle',e=>{if(e.target.id==='decD')decOpen=e.target.open},true);
  document.addEventListener('keydown',e=>{if(e.code==='Space'&&!/^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName))e.preventDefault()});
  setInterval(()=>hsend({type:'hb',ver:st.ver,now:Date.now()}),2000);
- const ro=new ResizeObserver(()=>{const s=$('#mo');if(s&&st.clr&&st.phase==='SPOT')drawMO(s,{blocks:st.clr.order,n:reveal,D:st.clr.D,P:st.clr.P,done:reveal>=st.clr.order.length,k:'a',marg:st.clr.marg,tcol:tcolOf(st)})});ro.observe($('#stage'));
+ const ro=new ResizeObserver(()=>drawDA());ro.observe($('#stage'));
  refresh();render()}
 
 /* ---------- tableau de bord d’équipe (partagé par l’écran d’équipe et le portable) ---------- */
@@ -1396,7 +1529,7 @@ function dashHTML(st,t,big){const v=st.view&&st.view[t.id];if(!v)return'<p class
  ${big?`<div class="chips">${['F','R','X','K'].map(r=>{const p=m[r],ok=k&&p&&isDone(st,k,p);return`<span class="chip ${ok?'done':''}"><span class="tag" style="background:${RCOL[r]}">${RIMG(r)}</span>${ROLES[r]} : ${p?esc(p.name):'pilote auto'}${ok?' ✓':''}</span>`}).join('')}</div>`:''}
  <div class="two"><div><small>Couverture clients</small><b>${v.F} %</b></div><div><small>Production vendue à terme</small><b>${v.Rh} %</b></div></div>
  ${v.da&&['SPOT','I','X','B'].includes(st.phase)&&!(st.phase==='SPOT'&&st.rev===0)?`<div class="two"><div><small>Day-ahead</small><b>${E(v.da.P)}</b></div><div><small>Acheté / vendu au day-ahead</small><b>${N(v.da.buy)} / ${N(v.da.rq+v.da.xq)} MW</b></div></div><p class="hint">Actif flexible appelé : ${N(v.da.xq)} MW · renouvelable vendu : ${N(v.da.rq)} MW</p>`:''}
- ${k&&big?`<h3>Ce que ton équipe a choisi à cette étape</h3><div class="tchoice">${['F','R','X','K'].map(r=>{const D=decOf(k)[r];if(!D)return'';const x=dv(st,k,t,r,false),dn=st.dec[k]&&st.dec[k][t.id]&&st.dec[k][t.id][r]!=null;return`<button type="button" data-solo="${r}" class="tc" style="--c:${RCOL[r]}"><span class="tcr">${ROLES[r]} · ${RJOB[r].n}</span><span class="tcq">${esc(D.q)}</span><span class="tca">${dn?'✓ ':'(par défaut) '}${esc(optL(D,x.i))}</span></button>`}).join('')}</div><p class="hint">Touche un rôle pour voir sa question et changer son choix.</p>`:''}`}
+ ${k&&big?`<h3>Ce que ton équipe a choisi à cette étape</h3><div class="tchoice">${['F','R','X','K'].map(r=>{const D=decOf(k)[r];if(!D)return'';const x=dv(st,k,t,r,false),dn=st.dec[k]&&st.dec[k][t.id]&&st.dec[k][t.id][r]!=null;return`<button type="button" data-solo="${r}" class="tc" style="--c:${RCOL[r]}"><span class="tcr">${ROLES[r]} · ${RJOB[r].n}</span><span class="tcq">${esc(D.q)}</span><span class="tca">${dn?'✓ ':'(par défaut) '}${esc(daXLab(st,k,t,r)||optL(D,x.i))}</span></button>`}).join('')}</div><p class="hint">Touche un rôle pour voir sa question et changer son choix.</p>`:''}`}
 
 /* ---------- écran d’équipe (lecture seule) ---------- */
 function teamScreen(room,ti){document.body.classList.add('scr');let st=null;
@@ -1415,7 +1548,7 @@ function phone(room){
  const KEY='geq-me-'+room,ss=store('sessionStorage'),ok=x=>x&&x.id&&/^p[a-z0-9]{8,12}$/.test(x.id),fresh=()=>({id:'p'+Math.random().toString(36).slice(2,12).padEnd(10,'0'),tok:Math.random().toString(36).slice(2)+Math.random().toString(36).slice(2),name:''});
  let me=ss.get(KEY);if(!ok(me)){const l=ls.get(KEY);me=ok(l)&&!(Date.now()-(ls.get('geq-lock-'+l.id)||0)<5000)?l:fresh()}
  const keep=()=>{ss.set(KEY,me);const l=ls.get(KEY);if(!ok(l)||l.id===me.id||Date.now()-(ls.get('geq-lock-'+l.id)||0)>5000)ls.set(KEY,me);ls.set('geq-lock-'+me.id,Date.now())};keep();setInterval(keep,2000);
- let aoDraft={},trSel=25,lpx=null,curR=null,st=null,draft=null,soloRole=null,lastKey='',lastSeen=Date.now(),pend=null,tab='me',showObj=false,out=null,t0=Date.now();
+ let daP=null,daK=null,aoDraft={},trSel=25,lpx=null,curR=null,st=null,draft=null,soloRole=null,lastKey='',lastSeen=Date.now(),pend=null,tab='me',showObj=false,out=null,t0=Date.now();
  const act=m=>{const n=Date.now(),full={...m,n,id:me.id,tok:me.tok};psend(full);pend={m:full,n,t:n,k:st&&pk(st)}};
  $('#app').innerHTML=`<div class="phone" id="ph"></div><div id="live" class="sr" aria-live="polite"></div>`;
  const P=()=>st&&st.players.find(p=>p.id===me.id);
@@ -1456,11 +1589,21 @@ function phone(room){
   const obj=OBJ[pR].find(o=>o.k===p.obj),objB=obj?`<details ${showObj?'open':''} id="objD"><summary>Mon objectif secret</summary><p class="hint">${esc(obj.n)} Garde-le pour toi : il sera révélé au bilan annuel.</p></details>`:'';
   if(k&&k[0]==='T'&&st.fixL&&st.fixL[t.id]&&FIXMAX[pR]){const L=st.fixL[t.id],done=fixSum(L,pR),left=FIXMAX[pR]-done,PP=st.live.path,px=lpx!=null?lpx:PP[PP.length-1];
    body=`<div class="stepb">Marché à terme en direct · ${FIXN[pR]}.<br><small>Le prix bouge chaque seconde. Choisis une tranche, puis appuie sur FIXER quand le prix te plaît. ${pR==='F'?'Tu achètes : plus c’est bas, mieux c’est.':'Tu vends : plus c’est haut, mieux c’est.'}</small></div><div class="livebox"><small>Ton prix maintenant</small><b id="lp">${E(teamPx(st,t,pR,px))}</b><div id="lsv">${curveSVG(st,360,120,false)}</div></div><div class="seg" style="margin:10px 0">${[10,25,50].map(x=>`<button type="button" data-tr="${x}" aria-pressed="${trSel===x}">${x} %</button>`).join('')}<button type="button" data-tr="${left}" aria-pressed="${trSel===left}">Tout (${left} %)</button></div><div class="row"><button class="btn main big2" id="fxb" type="button" ${left<=0?'disabled':''}>FIXER ${Math.min(trSel,left)} %</button></div><div class="fxl"><span>Déjà fixé</span><i><em style="width:${Math.round(100*done/FIXMAX[pR])}%"></em></i><b>${done} % / ${FIXMAX[pR]} %${done?` · moyenne ${E(Math.round(fixAvg(L,pR)))}`:''}</b></div><p class="hint">${pR==='F'?'Au-delà de 100 %, tu achètes plus que ce que consomment tes clients : tu paries que le prix va monter.':'Tu ne peux pas vendre plus que ta production prévue.'}</p>`}
+  else if(k&&k[0]==='D'&&pR==='X'&&decOf(k).X)body=daOffer(t,k,'');
   else if(k&&decOf(k)[pR]){const D=decOf(k)[pR],cur=st.dec[k]&&st.dec[k][t.id]&&st.dec[k][t.id][pR],sel=draft!=null?draft:cur!=null?cur:prevChoice(st,k,t,pR),el2=Math.round((Date.now()-(st.t0||Date.now()))/1000);
    body=`${STEP[k[0]==="T"?"T":k==="CAP"?"CAP":k==="AO"?"AO":k[0]]?`<div class="stepb">${STEP[k[0]==="T"?"T":k==="CAP"?"CAP":k==="AO"?"AO":k[0]]}<br><small>1. Lis la question · 2. Choisis · 3. Valider. Tu peux changer d’avis tant que l’animateur n’a pas avancé.</small></div>`:""}${gaugeHTML(st,t,v)}<p class="q">${esc(D.q)}</p>${PLAIN[D.q]?`<p class="plain">💡 ${esc(PLAIN[D.q])}</p>`:''}${PLAIN[D.q]?`<details class="hint"><summary>Plus de détails</summary>${ctx(st,t,pR,k)}</details>`:`<p class="hint">${ctx(st,t,pR,k)}</p>`}${D.o.length>=8?`<div class="jauge"><b id="jv">${esc(optL(D,sel))}</b><input type="range" id="jr" min="0" max="${D.o.length-1}" step="1" value="${sel}"><div class="jl"><span>${esc(optL(D,0))}</span><span>défaut : ${esc(optL(D,D.d))}</span><span>${esc(optL(D,D.o.length-1))}</span></div></div>`:`<div class="opts${D.grid?' grid':''}">${D.o.map((o,i)=>`<button type="button" data-op="${i}" aria-pressed="${sel===i}">${esc(optL(D,i))}${i===D.d?'<small>défaut</small>':''}</button>`).join('')}</div>`}
    <div class="row"><button class="btn main big2" id="val" type="button">${cur!=null?'Modifier':'Valider'}</button></div>${cur!=null?`<div class="okb">Envoyé : ${esc(optL(D,cur))} ✓</div>`:''}<p class="hint" id="soft">Prends le temps d’en parler avec ton équipe. L’animateur avance quand tout le monde est prêt.</p>`}
   else body=infoPhase(st,t,p,v);
+  if(k&&k[0]==='D'&&!solo&&pR!=='X'){const hold=r=>st.players.some(q=>q.team===t.id&&q.role===r);if(!hold('X')&&p.role===['F','R','K'].find(hold))body=daOffer(t,k,'<p class="daq-cov">Personne ne tient le poste Flexibilité dans ton équipe : c’est toi qui poses l’offre de la centrale.</p>')+body}
   el.innerHTML=`<div class="card">${tabs}${hd}${body}${objB}</div>`}
+ /* day-ahead : une seule question, le prix demandé pour la centrale. cover : phrase d’introduction quand un coéquipier pose l’offre faute de poste Flexibilité */
+ function daOffer(t,k,cover){const n=nomin(st,t,st.d,null),B=n.B,W=fxw(B.fl.ty),fm=Math.max(0,B.fmw-(reserve(st,st.d,null).acc[t.id]||0)),o=st.dec[k]&&st.dec[k][t.id],sent=!!(o&&o.X!=null),mx=xpMax(B.fc);
+  if(daK!==k){daK=k;daP=null}const val=daP!=null?daP:sent?n.bid:B.fc;
+  return fm<=0?`<div class="daq">${cover}<h1>${W.N} : rien à vendre demain</h1><p class="daq-ex">${B.fmw<=0?'Panne : rien à offrir aujourd’hui.':'Tout est déjà réservé pour RTE depuis l’étape précédente.'} Rien à décider ici.</p>${sent?'<div class="daq-ok">C’est noté</div>':'<button class="daq-go" id="dano" type="button">J’ai compris</button>'}</div>`
+  :`<div class="daq">${cover}<h1>${W.q}</h1><p class="daq-ex">${W.ex}</p><div class="daq-as"><b>${esc(B.fl.n)}</b><small>${N(fm)} MW à vendre · ${W.cost} ${E(B.fc)} par MWh produit</small></div>
+   <div class="daq-k"><b id="dav">${E(val)}</b><span id="dau">${daCmp(val,B.fc)}</span><div class="daq-r"><i style="left:calc(14px + (100% - 28px)*${(B.fc/mx).toFixed(4)})"></i><input type="range" id="dar" min="0" max="${mx}" step="1" value="${val}" data-fc="${B.fc}" aria-label="Ton prix minimum, en euros par MWh"></div><div class="daq-sc"><span>0 €</span><span style="left:clamp(96px,calc(14px + (100% - 28px)*${(B.fc/mx).toFixed(4)}),calc(100% - 128px))">son coût : ${E(B.fc)}</span><span>${E(mx)}</span></div></div>
+   <p class="daq-hint">Moins cher que ton coût : tu risques de vendre à perte. Beaucoup plus cher : tu risques de rester éteint. Et si ta centrale fixe le prix, la CRE (le gendarme du marché de l’énergie) peut ouvrir une enquête.</p>
+   <button class="daq-go" id="dago" type="button">${sent?'Changer mon offre':'Poser mon offre'}</button>${sent?`<div class="daq-ok">Offre posée : ${E(n.bid)} par MWh</div>`:''}<p class="hint">Tu peux changer ton offre tant que l’animateur n’a pas fermé le marché.</p></div>`}
  function ctx(st,t,r,k){const v=st.view[t.id],d=st.d,sc=st.days.length?DAYS[st.days[d]]:null;
   if(k[0]==='T')return`Calendaire base : ${E(st.cal[st.sub])}/MWh. ${r==='F'?`Prix pour le profil de tes clients : <b class="y">${E(v.calF[st.sub])}</b>, tarif client ${E(v.tarif)}. Conso type : ${N(v.C)} MW.`:r==='R'?`Prix pour le profil de ta production : <b class="y">${E(v.calR[st.sub])}</b> (prix capté). Production type : ${N(v.R)} MW, selon la météo.`:r==='X'?`Ton actif : ${esc(v.fl)}, ${N(v.fmw)} MW, coût ${E(v.fc)}. Un bloc vendu se règle au prix day-ahead de chaque journée.`:'Le cadre fixe l’écart maximal entre conso et couverture que l’équipe accepte.'}`;
   if(k==='AO')return r==='F'?`Ton prix = coût complet estimé de ton futur lot ± ce que tu choisis (il dépend du lot : affiché sur le grand écran). Le prix le plus bas choisit son lot en premier et prend le grand compte (${N(GCMW)} MW). Chaque euro au-dessus du meilleur prix fait partir 3,5 % de tes clients. Sous le coût, tu gagnes à perte si l’année se passe mal : tes décisions de couverture et d’écarts décident de ta vraie marge.`:r==='R'?`Les propriétaires vendent au plus offrant. Ton prix est une annuité payée chaque jour, proportionnelle à la production attendue du lot. Prix fort : tu choisis le meilleur lot, rentable surtout les jours de crise. Prix bas : annuité légère, mais tu prends ce qui reste.`:'Pas de décision pour toi : aide ton équipe à choisir.';
@@ -1474,7 +1617,7 @@ function phone(room){
  function infoPhase(st,t,p,v){const h=st.hist[st.d];
   if(st.phase==='teams')return`<p class="q">Ton équipe : ${esc(t.name)}</p><p class="hint">Tu tiens le poste <b>${ROLES[p.role]}</b>. Regarde l’écran d’équipe : vos cartes, votre position et vos atouts.</p>${dashHTML(st,t,false)}`;
   if(st.phase==='EV')return`<p class="q">${esc(DAYS[st.days[st.d]].date)}</p><p class="hint">${esc(DAYS[st.days[st.d]].news)}</p>${UL(st,st.d).ev?`<div class="evc on">${CIMG(EVIMG[v.ev]||'ev-rien',90)}<b>${esc(v.evn)}</b>${esc(v.evd)}</div>`:''}${gaugeHTML(st,t,v)}`;
-  if(st.phase==='SPOT')return`<div class="res"><div class="st">Prix day-ahead</div><div class="big y">${st.rev===0?'…':E(st.clr.P)}</div></div><p class="hint">Regarde le grand écran : qui a fixé le prix ?</p>`;
+  if(st.phase==='SPOT')return`<div class="res"><div class="st">Prix day-ahead</div><div class="big y">${st.rev===0?'…':E(st.clr.P)}</div></div><p class="hint">Regarde le grand écran : qui a fixé le prix ?</p>${st.rev&&st.clr.per[t.id]&&st.clr.per[t.id].ty!=null?`<p class="daq-mine">${daTeamLine(st.clr,t)}</p>`:''}`;
   if(st.phase==='B'&&h){const o=h.per[t.id],w=h.why[t.id];return`<div class="res"><div class="st">Résultat de l’équipe</div><div class="big ${o.net<0?'neg':'pos'}">${KE(o.net,1)}</div><p class="hint">Talent ${KE(h.tal[t.id],1)} face au pilote automatique · ${h.pts[t.id]} points</p></div>${myRole(h,t,p)}${w&&(w.best||w.worst)?`<p class="hint">${w.best?`Meilleure décision : <b class="pos">${esc(w.best[0])}</b>.`:''} ${w.worst?`À revoir : <b class="neg">${esc(w.worst[0])}</b>.`:''}</p>`:''}${tickets(st,h,t.id)}<details class="dec"><summary>Le détail ligne par ligne</summary><table>${o.parts.filter(x=>Math.abs(x[1])>=500).map(x=>`<tr><td>${esc(x[0])}</td><td class="${x[1]<0?'neg':'pos'}">${KE(x[1],1)}</td></tr>`).join('')}</table></details>`}
   if(st.phase==='HALF')return`<p class="q">Fin de la séance 1</p><p class="hint">On reprend à la prochaine séance. Recharge la page avec le même prénom pour retrouver ta place.</p>`;
   if(st.phase==='Y'){const ok=p.obj&&objDone(st,t,p.obj),o=OBJ[p.role].find(x=>x.k===p.obj);return`<p class="q">Bilan annuel</p><p class="hint">Ton objectif secret : ${esc(o?o.n:'')}</p><div class="okb" style="${ok?'':'color:var(--neg);background:color-mix(in srgb,var(--neg) 16%,transparent)'}">${ok?'Atteint : +30 points':'Pas atteint'}</div>`}
@@ -1495,10 +1638,11 @@ function phone(room){
   else if(b.id==='aosend'){const A=st.ao;act({type:'bids',kind:A.kind,round:A.round,o:aoDraft[A.kind+A.round]||{}});buzz(30);b.textContent='Envoyé !'}
   else if(b.dataset.tr!==undefined){trSel=+b.dataset.tr;lastKey='';view()}
   else if(b.id==='fxb'){const p=P();if(!p)return;const t=st.teams.find(x=>x.id===p.team);const left=FIXMAX[curR]-fixSum(st.fixL[t.id],curR);act({type:'fix',r:curR,pct:Math.min(trSel,left)});buzz([30,40,30]);b.disabled=true;b.textContent='Fixé !'}
+  else if(b.id==='dago'||b.id==='dano'){const p=P(),k=pk(st),r=$('#dar');if(!p||!k||k[0]!=='D')return;act(r?{type:'dec',k,i:0,p:+r.value,r:'X'}:{type:'dec',k,i:0,r:'X'});daP=null;buzz(30);b.textContent=r?'Offre envoyée':'C’est noté'}
   else if(b.id==='val'){const p=P(),k=pk(st);if(!p||!k)return;const t=st.teams.find(x=>x.id===p.team),i=draft!=null?draft:prevChoice(st,k,t,curR||p.role);act({type:'dec',k,i,r:(soloRole||P().role)!==curR||soloRole?curR:undefined});draft=null;buzz(30)}});
  const aoRefresh=()=>{const A=st&&st.ao;if(!A)return;const p=P(),t=st.teams.find(x=>x.id===p.team),kd=A.kind,D=aoDraft[kd+A.round]||{},ob=st.tobj[t.id],used=aoUsed(st,t,kd,D),pv=Object.entries(D).reduce((a,[i,m])=>a+(m!=null?m*aoSheet(st,kd,+i).v:0),0);const sg=aoSigned(st,t),e=$('#aoe');if(e)e.style.width=Math.max(0,Math.min(100,Math.round(100*(used-sg)/Math.max(1,ob.env))))+'%';const et=$('#aoet');if(et)et.textContent=KE(ob.env-used)+' libres';const pt=$('#aopt');if(pt)pt.textContent=KE(pv);const p2=$('#aopt2');if(p2)p2.textContent=KE(pv);const p3=$('#aopt3');if(p3)p3.textContent=KE(+p3.dataset.sg+pv);const gh=$('#aogh');if(gh){const w=gh.querySelector('b');if(used>ob.env&&!w)gh.insertAdjacentHTML('beforeend','<b class="neg">Si tu gagnais tout, tu dépasserais ton budget : tu ne gagneras qu’une partie de ces offres, les plus compétitives d’abord.</b>');if(used<=ob.env&&w)w.remove()}};
  document.addEventListener('change',e=>{const i=e.target.dataset&&e.target.dataset.aoon;if(i==null||!st||!st.ao)return;const A=st.ao,D=aoDraft[A.kind+A.round]=aoDraft[A.kind+A.round]||{};D[i]=e.target.checked?aoSheet(st,A.kind,+i).nm:null;if(!e.target.checked)delete D[i];lastKey='';view()});
- document.addEventListener('input',e=>{const i=e.target.dataset&&e.target.dataset.aom;if(i!=null&&st&&st.ao){const A=st.ao,S=aoSheet(st,A.kind,+i),m=Math.round((e.target.dataset.px?S.mOf(+e.target.value):+e.target.value)*100)/100,D=aoDraft[A.kind+A.round]=aoDraft[A.kind+A.round]||{};if(D[i]==null)return;D[i]=m;const pr=S.price(m),bad=A.kind==='C'?pr>S.lim:pr<S.lim,q=$('#aop'+i);$('#aom'+i).textContent=(A.kind==='C'?EU(m):EU(pr))+'/MWh';q.textContent=A.kind==='C'?EU(pr):EU(m);q.className='sm'+(bad?' neg':'');$('#aoq'+i).textContent=KE(m*S.v);aoRefresh();return}});
+ document.addEventListener('input',e=>{if(e.target.id==='dar'){daP=+e.target.value;$('#dav').textContent=E(daP);$('#dau').innerHTML=daCmp(daP,+e.target.dataset.fc);return}const i=e.target.dataset&&e.target.dataset.aom;if(i!=null&&st&&st.ao){const A=st.ao,S=aoSheet(st,A.kind,+i),m=Math.round((e.target.dataset.px?S.mOf(+e.target.value):+e.target.value)*100)/100,D=aoDraft[A.kind+A.round]=aoDraft[A.kind+A.round]||{};if(D[i]==null)return;D[i]=m;const pr=S.price(m),bad=A.kind==='C'?pr>S.lim:pr<S.lim,q=$('#aop'+i);$('#aom'+i).textContent=(A.kind==='C'?EU(m):EU(pr))+'/MWh';q.textContent=A.kind==='C'?EU(pr):EU(m);q.className='sm'+(bad?' neg':'');$('#aoq'+i).textContent=KE(m*S.v);aoRefresh();return}});
  document.addEventListener('input',e=>{if(e.target.id==='jr'){draft=+e.target.value;const k=pk(st);const D=k&&decOf(k)[curR];if(D)$('#jv').textContent=optL(D,draft)}});
  document.addEventListener('toggle',e=>{if(e.target.id==='objD')showObj=e.target.open},true);
  playerConnect(room,m=>{if(!m)return;lastSeen=Date.now();
@@ -1507,7 +1651,7 @@ function phone(room){
   if(m.type==='hb'){if(st&&m.ver!==st.ver)psend({type:'hello'});return}
   if(m.type!=='state'||!m.st)return;const prev=st;st=m.st;if(!me.name)return;
   if(!st.players.some(p=>p.id===me.id))psend({type:'join',name:me.name,id:me.id,tok:me.tok});
-  if(prev&&(pk(prev)!==pk(st)||prev.phase!==st.phase)){draft=null;if(pk(st))buzz(40);$('#live').textContent=PHN[st.phase]||''}
+  if(prev&&(pk(prev)!==pk(st)||prev.phase!==st.phase)){draft=null;if(st.phase==='D'&&prev.phase!=='D')soloRole='X';if(pk(st))buzz(40);$('#live').textContent=PHN[st.phase]||''}
   const kk=key();if(kk!==lastKey){const a=document.activeElement;if(!(a&&a.id==='nm')){lastKey=kk;view()}}});
  setTimeout(()=>{psend({type:'hello'});if(me.name)psend({type:'join',name:me.name,id:me.id,tok:me.tok})},300);
  view()}
