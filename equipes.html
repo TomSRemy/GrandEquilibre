@@ -278,6 +278,17 @@ body{background:transparent!important}html{background:#183049}
 .ptag.pd::after,.pgate.pd::after{left:50%;top:100%;margin-left:-7px;border-top-color:color-mix(in srgb,var(--c) 70%,transparent)}
 .ptag.pu::after,.pgate.pu::after{left:50%;bottom:100%;margin-left:-7px;border-bottom-color:color-mix(in srgb,var(--c) 70%,transparent)}
 .ptag.pr::after{top:50%;left:100%;margin-top:-7px;border-left-color:color-mix(in srgb,var(--c) 70%,transparent)}
+.tks.one{grid-template-columns:1fr;margin:10px 0}.tks.one .tktot{display:none}
+.tks{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:18px;align-items:start;margin:8px 0 18px}
+.tk{padding:16px 18px 12px;background:var(--pan);border:1px solid var(--ln);border-top:4px solid var(--c)}
+.tkhd{display:flex;align-items:center;gap:10px}.tkhd .tic{width:40px;height:40px;object-fit:cover}.tkhd h4{margin:0;font-size:19px}
+.tktot{font:700 32px "JetBrains Mono",monospace;margin:8px 0 6px}.tktot.pos{color:var(--teal)}.tktot.neg{color:var(--neg)}
+.tkwhy{font-size:15px;margin:0 0 10px;padding:9px 11px;background:var(--pan2);border-left:3px solid var(--c);line-height:1.4}
+.tkl{display:grid;grid-template-columns:1fr auto;gap:10px;align-items:center;padding:8px 0;border-top:1px solid var(--ln);font-size:15.5px}
+.tkl b{font-family:"JetBrains Mono",monospace;font-size:16px;white-space:nowrap}.tkl b.pos{color:var(--teal)}.tkl b.neg{color:var(--neg)}
+.tkl small{display:block;color:var(--mut,#9fb0c8);font-size:13px;line-height:1.3}
+.tkl.key{background:#FFFD8214;box-shadow:inset 3px 0 0 #FFFD82;margin:0 -10px;padding:8px 10px;border-top-color:transparent}
+.tkl.bad{background:#ED696518;box-shadow:inset 3px 0 0 var(--neg);margin:0 -10px;padding:8px 10px;border-top-color:transparent}
 .jauge{margin:12px 0;padding:14px;border-radius:14px;background:var(--pan2);text-align:center}
 .jauge b{display:block;font:800 34px "JetBrains Mono",monospace;color:var(--acc)}
 .jauge input{width:100%;height:44px;accent-color:var(--acc)}
@@ -654,7 +665,9 @@ function settleDay(st,d,auto){const sc=SCd(st,d),f=FMT[st.fmt],U=f.unlock[d]||{}
  st.teams.forEach(t=>{const a=auto===t.id,B=base(st,t,d),pr=clr.per[t.id],n=pr.nm,H=hedge(st,t,d,a),fx=idFx(st,t,d),r=rng(hashS(st.seed,t.id,d,'rt'));
   const pw=B.power,ev=B.ev,errK=ev.k==='perf'?0:pw==='prev'?.5:1;
   const bi=biasOf(st,t,d),kI=bi.kI;
-  const eC=Math.round(B.C*((r()-.5)*.06*errK+bi.sC*.1)),eR0=Math.round(B.R*bi.sR*.2),eR=ev.k==='miss'?-Math.round(B.R*.3):Math.round(B.R*(r()-.5)*.2*errK);
+  /* note Prévisibilité : un portefeuille rouge se trompe plus, un vert moins */
+  const pk=(arr)=>{let s=0,w=0;arr.forEach(x=>{const n=x.no&&x.no.P?x.no.P[0]:'o';s+=x.v*PKW[n];w+=x.v});return w?s/w:1},pkC=pk(B.cons),pkR=pk(B.prod);
+  const eC=Math.round(B.C*((r()-.5)*.06*errK+bi.sC*.1)*pkC),eR0=Math.round(B.R*bi.sR*.2*pkR),eR=ev.k==='miss'?-Math.round(B.R*.3):Math.round(B.R*(r()-.5)*.2*errK*pkR);
   const rtC=rt.load?B.cons.reduce((s,c)=>s+Math.round(c.v*(rt.load[c.ty]||0)),0):0;
   const Ctrue=B.C+Math.round(fx.dC*kI)+rtC+eC,rOn=pr.rq>0,Rtrue=rOn?Math.max(0,B.R+Math.round(fx.dR*kI)+eR+eR0):0;
   const sp=pw==='idx'?.5:1,pB=Math.round(P+(ip.pB-P)*sp),pS=Math.round(P-(P-ip.pS)*sp);
@@ -677,11 +690,12 @@ function settleDay(st,d,auto){const sc=SCd(st,d),f=FMT[st.fmt],U=f.unlock[d]||{}
   let selfL=0;const left=Math.max(0,free-adj-(xq-pr.xq));
   if(tx.X===1&&Bal<0){selfq=Math.min(-Bal,left);Bal+=selfq}
   const hi=tx.X===2?left:tx.X===1?Math.max(0,left-selfq):0,ep=tx.X>0?B.fc+5:B.fc+20;if(res+adj+hi>0)pool.push({id:t.id,mw:res+adj+hi,ep,c:B.fc,team:1});
-  /* parcs arrêtés aux prix négatifs mais offerts à RTE à la hausse (mécanisme d’ajustement) */
-  const rdyPot=0;
+  /* note Opportunité aux prix négatifs : un parc vert s’arrête et est payé par RTE pour rester prêt ; un parc rouge ne sait pas s’arrêter */
+  let rdyPot=0,forced=0;if(P<0&&!rOn&&B.R>0){const sh=k=>{let s=0,w=0;B.prod.forEach(x=>{const n=x.no&&x.no.O?x.no.O[0]:'o';s+=x.v*(n===k?1:0);w+=x.v});return w?s/w:0};
+   rdyPot=Math.round(B.R*sh('v')*Math.max(5,-P)*.35);forced=Math.round(B.R*sh('r'));Bal+=forced}
   sys+=Bal;
   const cr=crOf(st,d,B,P,rOn,Rtrue-brid,t.cards.ctr);
-  out.per[t.id]={rdyPot,cr,B,H,pr,Ctrue,Rtrue,qC,qR,xq,xid,posK,eff,effCost,brid,rach,rachCost,Bal,res,adj,selfq,selfL,id,pB,pS,expBal,fx,rtC,eC,eR}});
+  out.per[t.id]={rdyPot,forced,cr,B,H,pr,Ctrue,Rtrue,qC,qR,xq,xid,posK,eff,effCost,brid,rach,rachCost,Bal,res,adj,selfq,selfL,id,pB,pS,expBal,fx,rtC,eC,eR}});
  Object.entries(clr.rc.rob).forEach(([src,mw])=>{const ro=robots(sc).find(x=>x.id===src);pool.push({id:src,mw,ep:Math.round((ro?ro.c:100)*1.2+20),c:0})});
  pool.sort((a,b)=>a.ep-b.ep);let act={},short=0,pE,marg=null;
  if(sys<0){let need=-sys;pool.forEach(x=>{const q=Math.min(x.mw,need);if(q>0){act[x.id]=q;need-=q;marg=x}});short=need>50?Math.round(need):0;pE=short?PEC:Math.round(Math.max(P*1.25+10,marg?marg.ep:P))}
@@ -692,7 +706,7 @@ function settleDay(st,d,auto){const sc=SCd(st,d),f=FMT[st.fmt],U=f.unlock[d]||{}
   const parts=[['Grand compte (couvert à la signature)',t.cards.gc?Math.round(GCMW*sc.lf*((t.ao?t.ao.m:3)+1)*.5):0],t.cards.pbuy?['Achat de la production',-Math.round(o.Rtrue*(B.prod.reduce((a,p,k)=>a+p.v*(t.cards.pbuy[t.cards.prod[k]]||0),0)/Math.max(1,B.prod.reduce((a,p)=>a+p.v,0))))]:['Rachat des parcs (annuité)',-Math.round((t.ao?t.ao.c:16)*3.3*lotP(t.cards.prod))],['Ventes aux clients',(o.Ctrue-o.eff)*(t.cards.tar?B.cons.reduce((a,c,k)=>a+c.v*(t.cards.tar[t.cards.cons[k]]||0),0)/Math.max(1,B.cons.reduce((a,c)=>a+c.v,0)):st.tarifT[t.id])],['Achats au day-ahead',-pr.buy*P],['Renouvelable vendu au day-ahead',pr.rq*P],[t.cards.ctr==='PPA'?'PPA (prix fixe payé par l’acheteur)':'Complément de rémunération',t.cards.ctr==='AGG'?0:o.cr],
    ['Couverture des clients à terme',(H.HF*P-H.vF)+(H.ppa*(P-75))],['Renouvelable vendu à terme',H.vR-H.HR*P],['Blocs à terme de l’actif flexible',H.vX-H.HX*P],['Actif flexible',pr.xq*(P-B.fc)+o.xid-o.selfq*B.fc+o.selfL*B.fc],['Intraday',o.id],
    ['Option contre la flambée',opt?opt*Math.max(0,P-S)-opt*Math.round(.03*Math.max(Pm,40)):0],['Coût du capital (cadre de risque)',-(cad/100*B.C*10+exc*60)],
-   ['Réserve pour RTE',(o.res?o.res*clr.rc.price:0)+a*(pE-B.fc)],['Écarts (prix d’écart)',o.Bal*pE-Math.abs(o.Bal)*Math.round(15+.15*Math.abs(P))/* composante incitative : tout écart coûte */],['Effacement client',-o.effCost],['Rachat d’urgence',-o.rachCost],
+   ['Réserve pour RTE',(o.res?o.res*clr.rc.price:0)+a*(pE-B.fc)],['Écarts (prix d’écart)',o.Bal*pE-Math.abs(o.Bal)*Math.round(15+.15*Math.abs(P))/* composante incitative : tout écart coûte */],['Effacement client',-o.effCost],['Parcs arrêtés aux prix négatifs',o.rdyPot],['Rachat d’urgence',-o.rachCost],
    ['Tarif réseau (réserves)',-Math.round(totRes*(B.C/totC))]];
   if(sc.plaf&&false){const rr=pr.rq?((H.vR)+(pr.rq-H.HR)*P)/pr.rq:0;parts.push(['Plafond 2022',pr.rq>0?-Math.round(pr.rq*Math.max(0,rr-180)):0])}
   if(sc.cap&&FMT[st.fmt].cap)parts.push(['Capacité',capLine(st,t,d,o,auto===t.id)]);
@@ -756,9 +770,10 @@ PROD.push(
  {k:'won',id:'won5',n:'Éolien de plaine',w:380,ty:'win',d:'Produit selon le vent.'},
  {k:'hyd',id:'hyd4',n:'Barrage de vallée',h:200,ty:'hyd',d:'Petit réservoir.'},
  {k:'wof',id:'wof3',n:'Éolien en mer flottant',w:300,ty:'win',d:'Vent du large très régulier.'});
+const PKW={v:.6,o:1.15,r:1.85};
 const NOTEK=['R','S','P','O'],NOTEN={R:'Rentabilité',S:'Stabilité',P:'Prévisibilité',O:'Opportunité'},NCOL={v:'#14D3A9',o:'#F79A3E',r:'#ED6965'};
-const NOTED={C:{R:'Est-il cher à servir ? Vert : il consomme quand l’électricité est bon marché.',S:'Son volume de l’année est-il sûr ? Vert : il ne bougera pas.',P:'Sait-on la veille ce qu’il consommera ? Vert : on se trompe peu, donc peu d’écarts à payer.',O:'Peut-on gagner plus avec lui ? Vert : il peut réduire ou décaler sa conso.'},
- P:{R:'Sa production vaut-elle cher ? Vert : il produit aux heures chères.',S:'Son volume de l’année est-il sûr ? Vert : il varie peu d’une année à l’autre.',P:'Sait-on la veille ce qu’il produira ? Vert : on se trompe peu, donc peu d’écarts à payer.',O:'Peut-on gagner plus avec lui ? Vert : il s’arrête aux prix négatifs ou vend ses garanties d’origine.'}};
+const NOTED={C:{R:'Est-il cher à servir ? Vert : il consomme quand l’électricité est bon marché.',S:'Son volume de l’année est-il sûr ? Vert : il ne bougera pas.',P:'Sait-on la veille ce qu’il consommera ? Vert : on se trompe peu, donc peu d’écarts à payer. Rouge : chaque journée, les écarts seront presque deux fois plus gros.',O:'Peut-on gagner plus avec lui ? Vert : il peut réduire ou décaler sa conso.'},
+ P:{R:'Sa production vaut-elle cher ? Vert : il produit aux heures chères.',S:'Son volume de l’année est-il sûr ? Vert : il varie peu d’une année à l’autre.',P:'Sait-on la veille ce qu’il produira ? Vert : on se trompe peu, donc peu d’écarts à payer. Rouge : chaque journée, les écarts seront presque deux fois plus gros.',O:'Peut-on gagner plus avec lui ? Vert : quand le prix est négatif et que tu l’arrêtes, RTE te paie pour le garder prêt. Rouge : il ne sait pas s’arrêter, il produit quand même.'}};
 /* notes v (vert) o (orange) r (rouge), avec la raison de chaque note, et la marge normale (€/MWh) */
 const META_C=[
  {nm:8,no:{R:['r','Coûte cher : consomme surtout l’hiver et le soir, aux heures où l’électricité est la plus chère.'],S:['o','Volume incertain : des foyers partent ou arrivent en cours d’année.'],P:['o','Difficile à prévoir la veille : sa conso suit la météo.'],O:['r','Rien en plus : il ne peut ni réduire ni décaler sa conso.']}},
@@ -980,6 +995,23 @@ function obBrief(st,t,pg){const ob=st.tobj[t.id],o=TOBJ[ob.k],nd=st.days.length;
  <p>Chaque contrat que tu signes en bloque une partie. C’est l’argent que la banque te demande de mettre de côté au cas où les choses tournent mal.</p>
  <p>Quand ce budget est épuisé, tu ne peux plus signer de nouveau contrat. Toutes les équipes ont le même budget.</p>${obNav('brief','3 / 3',1)}</div>`}
 
+/* phase 2 : le marché à terme, expliqué pour quelqu'un qui découvre */
+function obFwd(st,t,pg){const K='phT',M=Math.round(st.cal[0]),vC=(t.cards.cons||[]).reduce((a,c)=>a+aoSheet(st,'C',c).v,0),vR=(t.cards.prod||[]).reduce((a,c)=>a+aoSheet(st,'P',c).v,0);
+ const top=`<p class="obk">Phase 2 sur 4 · se protéger avant l’année</p><h2>Le marché à terme</h2>`;
+ if(pg===1)return`<div class="card ob">${top}
+ <p>Tes clients ont signé à un <b>prix fixe</b> pour toute l’année. Mais l’électricité que tu leur livres, tu l’achèteras chaque jour au <b>prix du jour</b>, qui peut flamber en hiver ou tomber sous zéro au printemps.</p>
+ <p>Le <b>marché à terme</b> permet d’acheter dès maintenant, à un prix connu, l’électricité de toute l’année. Ce prix s’appelle le <b>calendaire</b>. Aujourd’hui il vaut environ <b>${E(M)}</b>.</p>
+ <div class="obb"><b>Acheter à l’avance</b><span>Tu connais ton coût. Si le prix du jour flambe, tu es protégé.</span></div>
+ <div class="obb"><b>Attendre</b><span>Tu paieras le prix du jour. Moins cher s’il baisse, beaucoup plus cher s’il flambe.</span></div>${obNav(K+'1','1 / 3')}</div>`;
+ if(pg===2)return`<div class="card ob">${top}<h3>Ce que tu peux fixer</h3>
+ <div class="obb"><b>${FIXN.F}</b><span>Tu achètes à l’avance l’électricité de tes clients${vC?` (${GWH(vC)} sur l’année)`:''}. 100 % : tout leur volume prévu est couvert.</span></div>
+ <div class="obb"><b>${FIXN.R}</b><span>Tu vends à l’avance ce que produiront tes parcs${vR?` (${GWH(vR)} sur l’année)`:''}. Tu ne dépends plus du prix du jour.</span></div>
+ <div class="obb"><b>${FIXN.X}</b><span>Tu vends à l’avance ta centrale aux heures chères. Elle devra alors tourner, même si le prix du jour baisse.</span></div>
+ <p>Au tableau, une <b>courbe</b> montre le prix qui bouge chaque seconde. Sur ton portable, chaque appui fixe une tranche au prix affiché à cet instant.</p>${obNav(K+'2','2 / 3')}</div>`;
+ return`<div class="card ob">${top}<h3>Le bon dosage</h3>
+ <p><b>Trop peu</b> : un hiver froid, le prix du jour flambe et tu revends à perte à tes clients.</p>
+ <p><b>Trop</b> : si tes clients consomment moins que prévu, tu as acheté pour rien et tu revends le surplus au prix du jour, parfois bien plus bas.</p>
+ <p>Tu n’as pas besoin de deviner le marché : l’idée est de te protéger. Beaucoup d’équipes fixent entre 60 % et 90 %, en plusieurs fois, pour ne pas tout jouer sur un seul prix.</p>${obNav(K,'3 / 3',true)}</div>`}
 function obPhase(st,t,kd,pg){const C=kd==='C',ob=st.tobj[t.id],cat=aoCat(st,kd),ex=aoSheet(st,kd,cat[0]),K='ph'+kd;
  const top=`<p class="obk">Phase 1 sur 4 · ${C?'première partie : les clients':'deuxième partie : les producteurs'}</p><h2>${C?'L’appel d’offres des clients':'L’appel d’offres des producteurs'}</h2>`;
  if(pg===1)return`<div class="card ob">${top}
@@ -1004,6 +1036,36 @@ function obPhase(st,t,kd,pg){const C=kd==='C',ob=st.tobj[t.id],cat=aoCat(st,kd),
  <p>Une marge trop basse te fait gagner la carte, mais si l’année tourne mal, tu perds de l’argent. Une marge trop haute te fait perdre la carte. Et une carte rouge en prévisibilité te coûtera des erreurs de prévision pendant les journées.</p>${obNav(K,'3 / 3',1,C?'Voir les clients':'Voir les parcs')}</div>`}
 const AOKN={C:'clients',P:'producteurs'};
 const tcolOfId=(st,id)=>{const i=st.teams.findIndex(t=>t.id===id);return['#FFFD82','#FF9EC4','#A0E7FF','#C3A6FF','#9BE564','#FFB86B','#7FDBFF'][i%7]};
+ /* bilan en tickets : 6 lignes lisibles par équipe, la ligne qui a fait la différence surlignée */
+ const TKG=[['cli','Tes clients t’ont payé',l=>/^Ventes aux clients|^Grand compte|^Effacement client/.test(l)],
+  ['ach','Électricité achetée',l=>/^Achats au day-ahead|^Couverture des clients|^Intraday|^Option contre|^Rachat d’urgence|^Capacité/.test(l)],
+  ['prd','Tes producteurs',l=>/^Achat de la production|^Renouvelable vendu|^Complément|^PPA|^Rachat des parcs|^Plafond|^Parcs arrêtés/.test(l)],
+  ['flx','Ta centrale',l=>/^Actif flexible|^Blocs à terme|^Réserve pour RTE/.test(l)],
+  ['eca','Erreurs de prévision',l=>/^Écarts/.test(l)],
+  ['fix','Frais fixes',()=>true]];
+ function tkSum(o){const g={};TKG.forEach(x=>g[x[0]]=0);o.parts.forEach(([l,v])=>{const k=TKG.find(x=>x[2](l));g[k[0]]+=v});return g}
+ function tickets(st,h,only){const ts=st.teams.filter(t=>h.per[t.id]);if(!ts.length)return'';const S={};ts.forEach(t=>S[t.id]=tkSum(h.per[t.id]));
+  const pm=v=>KE(v,1);
+  const card=t=>{const o=h.per[t.id],g=S[t.id],others=ts.filter(x=>x!==t);let key=null,kd=0;
+   TKG.forEach(([k])=>{if(!others.length)return;const m=others.reduce((a,x)=>a+S[x.id][k],0)/others.length,dd=g[k]-m;if(Math.abs(dd)>Math.abs(kd)&&Math.abs(g[k])+Math.abs(m)>0){kd=dd;key=k}});
+   if(!others.length){key=TKG.map(x=>x[0]).sort((a,b)=>Math.abs(g[b])-Math.abs(g[a]))[0];kd=g[key]}
+   const Ct=Math.max(1,o.Ctrue),hf=Math.round(100*Math.min(1,(o.H.HF+(o.H.ppa||0))/Ct)),good=kd>=0;
+   const sub={cli:o.Ctrue?`environ ${E(Math.round(g.cli/Ct))} par MWh livré`:'pas de client aujourd’hui',
+    ach:`${hf} % acheté à l’avance, le reste au prix du jour (${E(h.P)})`,
+    prd:o.rdyPot>0?'parcs arrêtés pendant le prix négatif : RTE te paie pour les garder prêts':o.forced>0?'un parc n’a pas su s’arrêter malgré le prix négatif':o.Rtrue?`production vendue au prix du jour (${E(h.P)})`:g.prd>0?'parcs à l’arrêt, production déjà vendue à l’avance':'pas de production aujourd’hui',
+    flx:o.xq>0?`elle a tourné : prix ${E(h.P)}, elle coûte ${E(o.B.fc)}`:g.flx>0?'à l’arrêt, mais payée par ses ventes à l’avance et la réserve':'restée à l’arrêt : le prix ne payait pas son coût',
+    eca:o.Bal>0?`trop d’électricité au dernier moment, revendue à ${E(h.pE)}`:o.Bal<0?`il en manquait au dernier moment, payée ${E(h.pE)}`:'aucune erreur : bravo',
+    fix:'coût du risque, réseau et réserves'};
+   const why={cli:good?'Tes clients t’ont rapporté plus que ceux des autres équipes : prix de vente plus haut ou plus de volume.':'Tes clients t’ont rapporté moins que ceux des autres : prix de vente plus bas ou moins de volume.',
+    ach:good?(hf>=50?`Tu avais acheté ${hf} % à l’avance : tu as moins subi le prix du jour (${E(h.P)}).`:`Ton électricité t’a coûté moins cher qu’aux autres équipes.`):(hf<50?`Tu n’avais acheté que ${hf} % à l’avance : tu as payé le reste au prix du jour (${E(h.P)}).`:`Tu avais acheté ${hf} % à l’avance, plus cher que le prix du jour (${E(h.P)}).`),
+    prd:o.rdyPot>0?'Tes parcs se sont arrêtés pendant le prix négatif, et RTE t’a payé pour les garder prêts.':good?'Tes producteurs t’ont rapporté plus que ceux des autres équipes.':'Tes producteurs t’ont coûté plus qu’ils n’ont rapporté : tu les payes plus que ce que vaut leur électricité aujourd’hui.',
+    flx:good?(o.xq>0?'Ta centrale a tourné quand le prix dépassait son coût : c’est du gain net.':'Ta centrale a gagné sur la réserve pour RTE.'):'Ta centrale a moins rapporté que celle des autres équipes.',
+    eca:good?'Tu t’es moins trompé que les autres sur tes volumes : peu d’écarts à payer.':`Tu t’es trompé de ${N(Math.abs(Math.round(o.Bal*(window.DG||1))))} MWh au dernier moment, payés au prix d’écart (${E(h.pE)}).`,
+    fix:good?'Tu as pris moins de risque que les autres, donc moins de frais.':'Ton cadre de risque et le réseau t’ont coûté plus qu’aux autres.'};
+   const tc=tcolOfId(st,t.id);
+   return`<div class="tk" style="--c:${tc}"><div class="tkhd">${TICON(st,t)}<h4>${esc(t.name)}</h4></div><div class="tktot ${o.net<0?'neg':'pos'}">${KE(o.net,1)}</div><p class="tkwhy">${why[key]}</p>${TKG.filter(([k])=>Math.round(g[k]*(window.DG||1))!==0||k==='eca').map(([k,n])=>`<div class="tkl${k===key?(good?' key':' bad'):''}"><span>${n}<small>${sub[k]}</small></span><b class="${g[k]<0?'neg':'pos'}">${pm(g[k])}</b></div>`).join('')}</div>`};
+  if(only){const t=ts.find(x=>x.id===only);return t?`<div class="tks one">${card(t)}</div>`:''}
+  return`<h3>Qui a gagné de l’argent, et pourquoi ?</h3><p class="hint">Surlignée : la ligne qui t’a le plus distingué des autres équipes. En jaune si elle t’a aidé, en rouge si elle t’a coûté. </p><div class="tks">${ts.map(card).join('')}</div>`}
 function aoCardHTML(st,kind,i,x){x=x||{};const c=kind==='C'?CONS[i]:PROD[i],S=aoSheet(st,kind,i);
  const head=`<div class="aoh"><span>${kind==='C'?'Client':'Producteur'}</span><b>${MWD(S.v,c.ty)} MW · ${GWH(S.v)}</b></div><h4>${esc(c.n)}</h4>`;
  if(x.compact)return`<div class="aoc cmp ${x.cls||''}" style="--k:${kind==='C'?'#FF9EC4':'#14D3A9'}">${head}${CIMG(c.img,x.h||120)}<div class="aopt">${NOTEK.map(k=>`<span title="${esc(NO(st,kind,i,k)[1])}"><i style="background:${NCOL[NO(st,kind,i,k)[0]]}"></i>${NOTEN[k]}</span>`).join('')}</div>${x.extra?`<div class="aox">${x.extra}</div>`:''}</div>`;
@@ -1097,7 +1159,7 @@ function teamView(st,t){const d=st.d||0,B=base(st,t,d),H=hedge(st,t,d,false),fl=
  const cad=st.phase==='T'?dv(st,'T'+st.sub,t,'K',false).v:cadOf(st,t,d,false);
  return{C:B.C,R:B.R,fmw:B.fmw,fl:fl.n,fc:B.fc,F:Math.round(H.F),Rh:Math.round(H.R),Xh:Math.round(H.X),HF:Math.round(H.HF+H.ppa),HR:Math.round(H.HR),HX:Math.round(H.HX),open,cad,ev:B.ev.k,evn:B.ev.n,evd:B.ev.d,tarif:st.tarifT[t.id],calF:st.calT[t.id].F,calR:st.calT[t.id].R}}
 /* phrase « pourquoi » : les deux lignes qui ont le plus changé face au pilote automatique */
-const WHY={'Achat de la production':'l’achat de la production','Ventes aux clients':'les ventes aux clients','Achats au day-ahead':'les achats au day-ahead','Renouvelable vendu au day-ahead':'les ventes renouvelables','Grand compte (couvert à la signature)':'le grand compte','Rachat des parcs (annuité)':'le rachat des parcs','Complément de rémunération':'le complément de rémunération','PPA (prix fixe payé par l’acheteur)':'le PPA','Couverture des clients à terme':'la couverture des clients','Renouvelable vendu à terme':'la vente à terme du renouvelable','Blocs à terme de l’actif flexible':'les blocs à terme','Option contre la flambée':'l’option contre la flambée','Coût du capital (cadre de risque)':'le cadre de risque','Actif flexible':'l’actif flexible','Intraday':'les corrections intraday','Réserve pour RTE':'la réserve pour RTE','Écarts (prix d’écart)':'les écarts','Effacement client':'l’effacement client','Rachat d’urgence':'le rachat d’urgence','Tarif réseau (réserves)':'le tarif réseau','Plafond 2022':'le plafond 2022','Capacité':'la capacité'};
+const WHY={'Achat de la production':'l’achat de la production','Ventes aux clients':'les ventes aux clients','Achats au day-ahead':'les achats au day-ahead','Renouvelable vendu au day-ahead':'les ventes renouvelables','Grand compte (couvert à la signature)':'le grand compte','Rachat des parcs (annuité)':'le rachat des parcs','Complément de rémunération':'le complément de rémunération','PPA (prix fixe payé par l’acheteur)':'le PPA','Couverture des clients à terme':'la couverture des clients','Renouvelable vendu à terme':'la vente à terme du renouvelable','Blocs à terme de l’actif flexible':'les blocs à terme','Option contre la flambée':'l’option contre la flambée','Coût du capital (cadre de risque)':'le cadre de risque','Actif flexible':'l’actif flexible','Intraday':'les corrections intraday','Réserve pour RTE':'la réserve pour RTE','Écarts (prix d’écart)':'les écarts','Effacement client':'l’effacement client','Rachat d’urgence':'le rachat d’urgence','Tarif réseau (réserves)':'le tarif réseau','Plafond 2022':'le plafond 2022','Capacité':'la capacité','Parcs arrêtés aux prix négatifs':'les parcs arrêtés aux prix négatifs'};
 function myRole(h,t,p){if(!h.rv||!h.rv[t.id]||!p||!p.role)return'';const v=h.rv[t.id][p.role],rk=Object.values(h.rv[t.id]).filter(x=>x>v).length+1;
   return`<div class="res"><div class="st">Ton apport aujourd’hui (${ROLES[p.role]})</div><div class="big ${v<0?'neg':'pos'}">${KE(v,1)}</div><p class="hint">Face à tes choix par défaut · ${rk===1?'meilleur apport de l’équipe':rk+'e apport de l’équipe'}</p></div>`}
 function whyOf(o,a){const d=[];o.parts.forEach(([l,x])=>{const y=(a.parts.find(z=>z[0]===l)||[0,0])[1];if(Math.abs(x-y)>=3000)d.push([WHY[l]||l,x-y])});d.sort((p,q)=>q[1]-p[1]);return{best:d[0]&&d[0][1]>0?d[0]:null,worst:d.length&&d[d.length-1][1]<0?d[d.length-1]:null}}
@@ -1187,12 +1249,13 @@ function teamCards(t,small){const c=t.cards,B=st.fz?base(st,t,Math.min(st.d,st.d
   const all=[];ts.forEach(t=>Object.entries(h.rv[t.id]).forEach(([r,v])=>all.push({t,r,v})));const top=all.filter(x=>x.v>=3000).sort((a,b)=>b.v-a.v)[0],flop=all.filter(x=>x.v<=-3000).sort((a,b)=>a.v-b.v)[0];
   const pn=(t,r)=>{const m=memb(st,t.id)[r];return m?esc(m.name):ROLES[r]};
   return`<h3>Qui a fait la différence aujourd’hui</h3>${top||flop?`<div class="say">${top?`🏅 <b>${pn(top.t,top.r)}</b> (${ROLES[top.r]}, ${esc(top.t.name)}) rapporte <b class="pos">${KE(top.v,1)}</b> à son équipe.`:''} ${flop?`😬 <b>${pn(flop.t,flop.r)}</b> (${ROLES[flop.r]}, ${esc(flop.t.name)}) lui coûte <b class="neg">${KE(flop.v,1)}</b>.`:''}</div>`:''}<div class="scroll"><table><tr><th class="w">Équipe</th>${['F','R','X','K'].map(r=>`<th>${ROLES[r]}</th>`).join('')}</tr>${ts.map(t=>`<tr><td class="w">${TICON(st,t)}${esc(t.name)}</td>${['F','R','X','K'].map(r=>{const v=h.rv[t.id][r];return`<td class="${v>=500?'pos':v<=-500?'neg':''}">${Math.abs(v)>=500?KE(v,1):'·'}</td>`}).join('')}</tr>`).join('')}</table></div><p class="hint">Apport de chaque rôle sur cette journée (couverture annuelle comprise) par rapport à ses choix par défaut, les autres choix de l’équipe restant inchangés.</p>`}
+
  function dayBilan(){const h=st.hist[st.d],sc=DAYS[st.days[st.d]],U=UL(st,st.d);
   const lad=`<div class="ladder"><div><small>Produit Mois</small><b>${E(st.mois[st.d])}</b></div><div><small>Day-ahead</small><b>${E(h.P)}</b></div><div><small>Intraday achat</small><b>${E(h.pB)}</b></div><div><small>Intraday vente</small><b>${E(h.pS)}</b></div><div><small>Réserve (€/MW)</small><b>${E(h.rprice)}</b></div><div><small>Prix d’écart</small><b class="y">${E(h.pE)}</b></div></div>`;
   const sys=`<div class="say t">Système ${h.sys<0?'court':'long'} de ${N(Math.abs(h.sys))} MW. ${h.sys<0?(h.short?`Les réserves ne suffisent pas : <b class="neg">délestage de ${N(h.short)} MW</b>, prix d’écart au plafond.`:`RTE active ses réserves : le prix d’écart vaut <b>${E(h.pE)}</b> (${h.pE===Math.round(h.P*1.25+10)?'ici le plancher du jeu : 1,25 fois le day-ahead plus 10 €':'ici, la dernière offre activée'} ; comme sur les plateformes européennes, toutes les activations sont payées à ce prix).`):`Trop d’électricité : le prix d’écart tombe à <b>${E(h.pE)}</b>.`}</div>`;
   const rm=Object.entries(h.remit||{}).filter(([id,r])=>h.P>r.P0||r.caught).map(([id,r])=>`<b>${tname(id)}</b> ${dv(st,'D'+st.d,st.teams.find(x=>x.id===id),'X',false).i===3?'a offert son actif flexible au double de son coût':'a retenu une partie de son actif flexible hors du day-ahead'}${h.P>r.P0?` et fait monter le prix de ${E(h.P-r.P0)}/MWh`:''} : ${r.caught?'<b class="neg">la CRE ouvre une enquête</b> (sanction révélée au bilan annuel).':'signalé, mais pas d’enquête cette fois.'}`).join('<br>');
   const dec=`<details class="dec" id="decD" ${decOpen?'open':''}><summary>Décryptage : d’où viennent les gains et les pertes (k€)</summary><div class="scroll"><table><tr><th class="w">Poste</th>${st.teams.map(t=>`<th>${esc(t.name)}</th>`).join('')}</tr>${h.labs.map(l=>`<tr><td class="w">${esc(l)}</td>${st.teams.map(t=>{const x=(h.per[t.id].parts.find(z=>z[0]===l)||[0,0])[1];return`<td class="${x<0?'neg':x>0?'pos':''}">${Math.abs(x)*(window.DG||1)>=500?(x>0?'+':'−')+N(Math.round(Math.abs(x)*(window.DG||1)/1000)):'·'}</td>`}).join('')}</tr>`).join('')}<tr><td class="w"><b>Total</b></td>${st.teams.map(t=>{const x=h.per[t.id].net;return`<td><b>${(x>0?'+':x<0?'−':'')+N(Math.round(Math.abs(x)*(window.DG||1)/1000))}</b></td>`}).join('')}</tr></table></div></details>`;
-  return lad+sys+(rm?`<div class="say">${rm}</div>`:'')+rolesBlock(h)+`<h3>Classement (points = talent ramené à la taille du périmètre)</h3>`+rank(true)+`<div class="say lesson"><b>La leçon de cette journée.</b> ${sc.les}${(()=>{const b=st.teams.slice().sort((x,y)=>h.per[y.id].net-h.per[x.id].net)[0];return b?` <br>Celle qui s’en sort le mieux : <b>${esc(b.name)}</b> (${KE(h.per[b.id].net,1)}).`:''})()}</div>`+dec}
+  return lad+sys+(rm?`<div class="say">${rm}</div>`:'')+tickets(st,h)+rolesBlock(h)+`<h3>Classement (points = talent ramené à la taille du périmètre)</h3>`+rank(true)+`<div class="say lesson"><b>La leçon de cette journée.</b> ${sc.les}${(()=>{const b=st.teams.slice().sort((x,y)=>h.per[y.id].net-h.per[x.id].net)[0];return b?` <br>Celle qui s’en sort le mieux : <b>${esc(b.name)}</b> (${KE(h.per[b.id].net,1)}).`:''})()}</div>`+dec}
 
  function teamOffers(c){const tb=c.order.filter(o=>o.team);if(!tb.length)return'';const tc=tcolOf(st);return`<h3>Offres des équipes dans le merit order</h3><div class="offs">${tb.map(o=>`<span style="border-color:${tc[o.team]||'var(--ln)'}"><b>${esc(o.n)}</b>${N(o.mw)} MW à ${E(o.bid)} · <i class="${o.q>0?'pos':'mut'}">${o.q>=o.mw?'retenu':o.q>0?N(o.q)+' MW retenus':'non retenu'}</i></span>`).join('')}</div>`}
  function logPhase(){const k=st.phase+'|'+st.d+'|'+st.sub;if(st._lp===k)return;st._lp=k;const J=st.days.length?`J${(st.d||0)+1} · `:'';
@@ -1369,6 +1432,7 @@ function phone(room){
   const hd=soloTabs+`<div class="me" style="--c:${RCOL[pR]}"><div class="k">${esc(t.name)} · ${esc(PHN[st.phase]||'')}${st.days.length&&!['teams','AO','T','CAP','Y'].includes(st.phase)?' · journée '+(st.d+1):''}</div><div class="nm">${ROLES[pR]} · ${RJOB[pR].n}</div><p class="hint" style="margin:4px 0 0">${RJOB[pR].j}</p></div>`;
   if(st.phase==='AO'&&st.ao&&!obSeen(st,t,'brief')){el.innerHTML=obBrief(st,t,!obSeen(st,t,'brief1')?1:!obSeen(st,t,'brief2')?2:3);return}
   if(st.phase==='AO'&&st.ao&&st.ao.round<3&&!obSeen(st,t,'ph'+st.ao.kind)){const K='ph'+st.ao.kind;el.innerHTML=obPhase(st,t,st.ao.kind,!obSeen(st,t,K+'1')?1:!obSeen(st,t,K+'2')?2:3);return}
+  if(st.phase==='T'&&!obSeen(st,t,'phT')){el.innerHTML=obFwd(st,t,!obSeen(st,t,'phT1')?1:!obSeen(st,t,'phT2')?2:3);return}
   if(st.phase==='AO'&&st.ao){const A=st.ao,kd=A.kind,cat=aoCat(st,kd),ob=st.tobj[t.id],key=kd+A.round;
    if(A.round===3||A.round===5||(A.round===4&&!aoNeed(st,kd).includes(t.id))){const mine=(A.res[kd]||[]).filter(r=>r.t===t.id);el.innerHTML=`<div class="card"><h2>Tes ${AOKN[kd]}</h2>${mine.length?mine.map(r=>aoCardHTML(st,kd,r.c,{h:190,extra:`<p class="aopr">${r.how==='gagné'?'Gagné':r.how==='secours'?(kd==='C'?'Tiré au sort : fournisseur de secours':'Tiré au sort : acheteur obligé'):'Attribué d’office'} · prix ${E(aoSheet(st,kd,r.c).price(r.m))} · marge ${r.m.toFixed(2).replace('.',',')} €/MWh</p>`})).join(''):'<p class="hint">Aucune carte.</p>'}<p class="hint">Regarde le grand écran.</p></div>`;return}
    const rr=A.round===4?3:A.round,sent=A.off[kd][rr][t.id];if(!aoDraft[key]){aoDraft[key]={};const src=sent||(A.round===2?A.off[kd][1][t.id]:null)||{};Object.entries(src).forEach(([i,v])=>aoDraft[key][i]=v)}
@@ -1411,7 +1475,7 @@ function phone(room){
   if(st.phase==='teams')return`<p class="q">Ton équipe : ${esc(t.name)}</p><p class="hint">Tu tiens le poste <b>${ROLES[p.role]}</b>. Regarde l’écran d’équipe : vos cartes, votre position et vos atouts.</p>${dashHTML(st,t,false)}`;
   if(st.phase==='EV')return`<p class="q">${esc(DAYS[st.days[st.d]].date)}</p><p class="hint">${esc(DAYS[st.days[st.d]].news)}</p>${UL(st,st.d).ev?`<div class="evc on">${CIMG(EVIMG[v.ev]||'ev-rien',90)}<b>${esc(v.evn)}</b>${esc(v.evd)}</div>`:''}${gaugeHTML(st,t,v)}`;
   if(st.phase==='SPOT')return`<div class="res"><div class="st">Prix day-ahead</div><div class="big y">${st.rev===0?'…':E(st.clr.P)}</div></div><p class="hint">Regarde le grand écran : qui a fixé le prix ?</p>`;
-  if(st.phase==='B'&&h){const o=h.per[t.id],w=h.why[t.id];return`<div class="res"><div class="st">Résultat de l’équipe</div><div class="big ${o.net<0?'neg':'pos'}">${KE(o.net,1)}</div><p class="hint">Talent ${KE(h.tal[t.id],1)} face au pilote automatique · ${h.pts[t.id]} points</p></div>${myRole(h,t,p)}${w&&(w.best||w.worst)?`<p class="hint">${w.best?`Meilleure décision : <b class="pos">${esc(w.best[0])}</b>.`:''} ${w.worst?`À revoir : <b class="neg">${esc(w.worst[0])}</b>.`:''}</p>`:''}<table>${o.parts.filter(x=>Math.abs(x[1])>=500).map(x=>`<tr><td>${esc(x[0])}</td><td class="${x[1]<0?'neg':'pos'}">${KE(x[1],1)}</td></tr>`).join('')}</table>`}
+  if(st.phase==='B'&&h){const o=h.per[t.id],w=h.why[t.id];return`<div class="res"><div class="st">Résultat de l’équipe</div><div class="big ${o.net<0?'neg':'pos'}">${KE(o.net,1)}</div><p class="hint">Talent ${KE(h.tal[t.id],1)} face au pilote automatique · ${h.pts[t.id]} points</p></div>${myRole(h,t,p)}${w&&(w.best||w.worst)?`<p class="hint">${w.best?`Meilleure décision : <b class="pos">${esc(w.best[0])}</b>.`:''} ${w.worst?`À revoir : <b class="neg">${esc(w.worst[0])}</b>.`:''}</p>`:''}${tickets(st,h,t.id)}<details class="dec"><summary>Le détail ligne par ligne</summary><table>${o.parts.filter(x=>Math.abs(x[1])>=500).map(x=>`<tr><td>${esc(x[0])}</td><td class="${x[1]<0?'neg':'pos'}">${KE(x[1],1)}</td></tr>`).join('')}</table></details>`}
   if(st.phase==='HALF')return`<p class="q">Fin de la séance 1</p><p class="hint">On reprend à la prochaine séance. Recharge la page avec le même prénom pour retrouver ta place.</p>`;
   if(st.phase==='Y'){const ok=p.obj&&objDone(st,t,p.obj),o=OBJ[p.role].find(x=>x.k===p.obj);return`<p class="q">Bilan annuel</p><p class="hint">Ton objectif secret : ${esc(o?o.n:'')}</p><div class="okb" style="${ok?'':'color:var(--neg);background:color-mix(in srgb,var(--neg) 16%,transparent)'}">${ok?'Atteint : +30 points':'Pas atteint'}</div>`}
   return`<p class="hint">Regarde le grand écran.</p>${gaugeHTML(st,t,v)}`}
